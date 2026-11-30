@@ -43,6 +43,8 @@ final class StudyTrackingViewModel {
     init(now: @escaping () -> Date = Date.init, timeZone: @escaping () -> TimeZone = { .current }) {
         self.now = now
         self.timeZone = timeZone
+		logger.info("Timezone grabbed as \(timeZone().identifier)")
+		
     }
 
     // MARK: - Facts
