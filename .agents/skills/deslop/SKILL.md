@@ -1,6 +1,6 @@
 ---
 name: deslop
-description: Remove AI-generated slop from a Swift/SwiftUI diff before commit, covering narrating comments, defensive code on trusted paths, force unwraps, type erasure, needless nesting and debug leftovers. Keeps DocC (///) comments. Use for /deslop, "clean up this diff", or before every commit under brad-behaviour.
+description: Remove AI-generated slop from a Swift/SwiftUI diff before commit, covering narrating comments, defensive code on trusted paths, force unwraps, type erasure, needless nesting and debug leftovers. Keeps DocC (///) comments. Use for /deslop or a requested cleanup of a Swift diff, including under brads-engineer.
 disable-model-invocation: true
 ---
 

@@ -22,7 +22,7 @@ Keep a finding only if:
 - it would change what a future agent does;
 - it routes to a skill in `.agents/skills/`.
 
-Read that skill first, and drop anything it already says clearly. Drop one-offs and details that drift, such as SHAs, versions and counts. For a skill that should have run, tune its `description`. A lesson that a lint, test or script could enforce goes to **self-correction**, not into prose.
+Read that skill first, and drop anything it already says clearly. Drop one-offs and details that drift, such as SHAs, versions and counts. For a skill that should have run, tune its `description`. Backlog a lesson that a lint, test or script could enforce. Use **self-correction** if the user asks to implement that safeguard.
 
 Present three lists, then wait for approval before editing any skill:
 - **Accepted:** the problem, the proposed edit, and the skill.

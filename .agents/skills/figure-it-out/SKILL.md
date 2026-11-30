@@ -1,16 +1,16 @@
 ---
 name: figure-it-out
-description: "Design an auditable plan when no narrower skill fits: a large migration, an ambitious multi-part change, or work a human reviews after stepping away. Scales rigour to the task, runs a hypothesis loop through gates, and logs decisions. Use for /figure-it-out or 'figure it out'."
+description: "Design an auditable plan when no narrower skill fits: a large migration with unresolved decisions or an explicit request for an auditable plan. Scales rigour to the task, runs a hypothesis loop through gates, and logs decisions. Use for /figure-it-out or 'figure it out'."
 disable-model-invocation: true
 ---
 
 # Figure it out
 
-When the task matches no narrower skill, design the workflow before writing code. The deliverable is a phase list that scales rigour to the task, runs each step as an experiment, and leaves a decision log a human can audit later.
+For a requested auditable plan or a large migration with unresolved decisions, design the workflow before writing code. The deliverable is a phase list that scales rigour to the task, runs each step as an experiment, and leaves a decision log a human can audit later.
 
 ## Start
 
-Read the **brad-behaviour** skill and the sections of **principles** that apply. Then add the phases below to the task list.
+Read the **brads-engineer** skill and the sections of **principles** that apply. Then add the phases below to the task list.
 
 ## Phase A: Frame
 
@@ -29,10 +29,10 @@ Present the framing before a long run. Reversible work then proceeds, but a mult
 
 1. Break the work into units that can each land on their own. Put the riskiest unknown first, and scaffolding and verification before features. See **sequence-verifiable-units**.
 2. Capture the baseline from the code before the change, so each check reads as "old value versus new value".
-3. For one-way-door design decisions, run **architect**. Skip it for mechanical work whose shape is already clear.
+3. Surface decisions that would be expensive to reverse. Use **architect** if the user requested a design pass.
 4. Write the checkpoint list using **gated-loop**: each unit with its gate and its pass condition. That list is what the human reviews.
 
-Do the work in the main thread. Use a subagent only as **brad-behaviour** allows.
+Do the work in the main thread. Use a subagent only as **brads-engineer** allows.
 
 ## Phase C: Run the loop
 
@@ -54,7 +54,7 @@ For work a reviewer must trust, copy the log into the PR description, or commit 
 
 ## Phase E: Verify and hand back
 
-Check the whole against the Phase A definition of done on the real app, using **simslim** for anything a user sees. Turn any repeated correction into a lint, test or script with **self-correction**.
+Check the whole against the Phase A definition of done on the real app, using **simslim** for anything a user sees. Record any recurring issue as a follow-up. Use **self-correction** if the user requests a lasting safeguard.
 
 **Reply:**
 - the plan you designed;

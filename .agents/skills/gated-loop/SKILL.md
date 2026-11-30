@@ -1,9 +1,9 @@
 ---
 name: gated-loop
 description: >-
-  Verify multi-step features, refactors and migrations with checkpoint checks.
-  Use for requests to gate, checkpoint or self-verify work. Substantial UI changes
-  use simulator evidence and can receive an independent review on request.
+  Use when the user requests checkpoints or when an intermediate result determines
+  whether the next stage can proceed, such as validating a data migration before
+  switching readers. Routine edits following an existing pattern need one final check.
 ---
 
 # Gated loop

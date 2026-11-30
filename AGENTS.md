@@ -235,21 +235,21 @@ Project skills live in `.agents/skills/`. Most run only when typed (`/skill-name
 
 | Skill | Use it for |
 |---|---|
-| `brad-behaviour` | Typed for rigorous work: adds the principles map, pause points and reply style on top of the always-on rules |
-| `gated-loop` | Multi-step work: checkpoints, each passing a gate (static, build, test, UI) before the next |
+| `brads-engineer` | Typed for rigorous work: adds the principles map, pause points and reply style on top of the always-on rules |
+| `gated-loop` | Staged changes where the result of one check determines whether the next stage can proceed |
 | `simslim` | Running, driving and proving the app on a slimmed simulator with `xcodebuildmcp` |
 | `principles` | Engineering principles, one section each, cited by the other skills |
-| `architect` | Types, signatures and file placement before code |
+| `architect` | An explicitly requested design pass on types, signatures and file placement |
 | `tdd` | A bug with a cheap Swift Testing path: failing test first |
 | `blast-radius` | What a Swift change could break beyond the diff, with one fact proven |
 | `interrogate` | Adversarial review where only findings proven by a run survive |
-| `figure-it-out` | Large or unattended work: an auditable plan and decision log |
-| `deslop` | Before every commit: remove AI slop from the Swift diff |
+| `figure-it-out` | A requested auditable plan or a large migration with unresolved decisions |
+| `deslop` | Review a Swift diff when cleanup is requested |
 | `xc-documentation` | DocC comments on a type |
 | `how` / `why` | How code works (from the code) / why it is that way (from git and PRs) |
-| `self-correction` | Turn a repeated correction into a lint, type or test |
+| `self-correction` | A requested safeguard for a specific recurring mistake |
 | `reflect` | After a long task: route lessons into skill edits |
-| `unslop`, `technical-writing` | Prose, docs, PR descriptions and commit messages |
+| `unslop`, `technical-writing` | Polishing a draft or explaining a substantive technical change |
 | `bro`, `in-your-own-words`, `sharpen` | Restate plainly, restate the goal, deepen a prompt |
 
 **Delegation.** Work in the main thread by default. When the user asks for help from another agent, use one read-only agent and choose by capability from the current harness. For a UI checklist, pick a lightweight reviewer that can open screenshots and UI snapshots. For a codebase sweep or a second opinion, pick an agent that can trace Swift code and cite source lines. Use a premium model only on request.
@@ -258,19 +258,21 @@ Before delegation, tell the user which role is running, its scope, and what it w
 
 ## Always-on rules
 
-These apply in every session, whether or not `brad-behaviour` was typed. To run a skill named here, read `.agents/skills/<name>/SKILL.md` and follow it.
+These apply in every session, whether or not `brads-engineer` was typed. To run a skill named here, read `.agents/skills/<name>/SKILL.md` and follow it.
 
-- **More than one step:** run `gated-loop`. Each checkpoint passes its gate before the next starts.
-- **Crossing a type or layer boundary:** run `architect` before writing code.
+For a routine edit following an existing pattern, make the change and review the affected diff and callers. A rename can span a model, view model and view and still need only one final check.
+
+- Use `gated-loop` when the user asks for checkpoints or when later work depends on an intermediate result, such as proving that an existing store opens before moving its readers to the new schema.
+- Use `architect` when the user asks for a design pass. Follow existing ownership and layer conventions for ordinary implementation work.
 - **A choice an experiment can settle:** run it, observe, then recommend. Don't ask the user to decide it.
 - **UI change:** prove it on the simulator with `simslim`. Compiling is not proof.
 - **Bug:** use `tdd` when a cheap unit-test path exists. Otherwise find the root cause before patching.
 - **A change you don't trust:** run `blast-radius`.
-- **Large, multi-part or unattended work:** run `figure-it-out`.
-- **Before a commit:** run `deslop` over the diff.
-- **Prose:** apply `unslop`. Docs, PR descriptions and commit messages also get `technical-writing`.
+- Use `figure-it-out` for an explicitly requested auditable plan or a large migration with multiple unresolved decisions.
+- Use `deslop` for a requested Swift cleanup pass.
+- Use `technical-writing` when drafting substantive docs or PR explanations and `unslop` for a prose editing pass. Keep routine updates and commit subjects brief.
 - **Review comments, bot or human:** judge each on its merits.
-- **The same correction twice:** run `self-correction`.
+- Apply a correction to the current task. Use `self-correction` when the user asks to prevent that mistake across future changes.
 
 ## Rules and what enforces them
 
@@ -301,7 +303,7 @@ Touch only what the task requires. Don't improve adjacent code. Match existing s
 
 ## 4. Goal-Driven Execution
 
-Transform tasks into verifiable goals before starting. For multi-step work, state a brief plan with a verify step for each:
+Transform tasks into verifiable goals before starting. For staged work that needs checkpoints, state a brief plan with a check for each stage:
 ```
 1. [Step] → verify: [check]
 2. [Step] → verify: [check]

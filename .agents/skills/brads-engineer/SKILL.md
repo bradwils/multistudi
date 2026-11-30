@@ -1,16 +1,16 @@
 ---
-name: brad-behaviour
-description: Brad's working style for rigorous work in this repo. Concise replies, simple code, gated self-verification, and few subagents. Use for /brad-behaviour, "work in Brad's style", or any non-trivial feature, fix or refactor where rigour matters.
+name: brads-engineer
+description: Brad's working style for rigorous work in this repo. Concise replies, simple code, gated self-verification, and few subagents. Use when the user requests /brads-engineer or asks to work in Brad's style.
 disable-model-invocation: true
 ---
 
-# Brad behaviour
+# Brad's engineer
 
 Extra rigour on top of the always-on rules in AGENTS.md. Type it once per session. Every skill it names lives in `.agents/skills/<name>/SKILL.md` in this repo. Most of them only load when typed, so to run one, read that file and follow it. If a step names a skill that is not there, skip the step and say so in one line.
 
 ## Non-negotiables
 
-The **Always-on rules** in AGENTS.md already apply: gates, architect, simslim, tdd, blast-radius, figure-it-out, deslop, unslop and self-correction. This skill adds:
+Use the task-specific triggers in AGENTS.md to choose any additional skills.
 
 - **First message.** Restate the goal and the smallest change that meets it, then proceed. Open the PR `## Why` and the final report with the goal.
 - **Principles.** Read the section that fits before deciding, as below.
@@ -30,7 +30,7 @@ The **principles** skill holds the principles. Read a section in full before you
 - **type-discipline** applies when designing types and signatures.
 - **migrate-then-delete** applies when a new internal API replaces an old one.
 - **experience-first** applies to product, UX and scope tradeoffs.
-- **encode-lessons** applies when you write the same instruction a second time.
+- **encode-lessons** applies when the user asks for a lasting safeguard against a repeated mistake.
 
 ## Autonomy
 
