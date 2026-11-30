@@ -91,7 +91,7 @@ When implementation convenience conflicts with a better experience, choose the e
 
 ## encode-lessons
 
-*Applies when the user asks to prevent a recurring mistake.*
+*Applies when a safeguard in this PR could prevent a recurring mistake.*
 
 Turn the lesson into structure: a SwiftLint custom rule, a type, a test, or a script. Write it as prose only when it needs judgment, and then add an example of the failure. The **self-correction** skill runs this.
 

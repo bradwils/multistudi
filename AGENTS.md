@@ -231,23 +231,25 @@ Flow is always `feature` → `dev` → `UAT-testflight` → `master`. Full detai
 
 # Agent Skills and Gates
 
-Project skills live in `.agents/skills/`. Most run only when typed (`/skill-name`). `simslim`, `gated-loop`, `unslop` and `xc-documentation` also load automatically when a task matches. When one skill tells you to run another, read `.agents/skills/<name>/SKILL.md` and follow it in full.
+Use a skill when it will improve the PR. It might help you choose between designs, catch a regression, or make a difficult change easier to review. If reading the diff and its callers answers the question, finish there. Tokens and review time matter. Spend them where a deeper pass improves quality, even on a small change.
+
+Skills live in `.agents/skills/`. Use the same judgment when one skill points to another.
 
 | Skill | Use it for |
 |---|---|
-| `brads-engineer` | Typed for rigorous work: adds the principles map, pause points and reply style on top of the always-on rules |
+| `brads-engineer` | Brad’s working style for decisions and progress the reviewer needs to follow |
 | `gated-loop` | Staged changes where the result of one check determines whether the next stage can proceed |
 | `simslim` | Running, driving and proving the app on a slimmed simulator with `xcodebuildmcp` |
 | `principles` | Engineering principles, one section each, cited by the other skills |
-| `architect` | An explicitly requested design pass on types, signatures and file placement |
+| `architect` | Compare designs when the choice affects ownership, callers or future changes |
 | `tdd` | A bug with a cheap Swift Testing path: failing test first |
 | `blast-radius` | What a Swift change could break beyond the diff, with one fact proven |
 | `interrogate` | Adversarial review where only findings proven by a run survive |
-| `figure-it-out` | A requested auditable plan or a large migration with unresolved decisions |
-| `deslop` | Review a Swift diff when cleanup is requested |
+| `figure-it-out` | Plan uncertain work when a record of decisions will help the reviewer |
+| `deslop` | Simplify Swift changes whose complexity obscures their behaviour |
 | `xc-documentation` | DocC comments on a type |
 | `how` / `why` | How code works (from the code) / why it is that way (from git and PRs) |
-| `self-correction` | A requested safeguard for a specific recurring mistake |
+| `self-correction` | Prevent a recurring mistake with a safeguard that fits the PR |
 | `reflect` | After a long task: route lessons into skill edits |
 | `unslop`, `technical-writing` | Polishing a draft or explaining a substantive technical change |
 | `bro`, `in-your-own-words`, `sharpen` | Restate plainly, restate the goal, deepen a prompt |
@@ -256,23 +258,11 @@ Project skills live in `.agents/skills/`. Most run only when typed (`/skill-name
 
 Before delegation, tell the user which role is running, its scope, and what it will return. Afterwards, report its findings, the evidence you checked, and any edits you made as a result. If the role is unavailable, do the check in the main thread and identify it as your own review.
 
-## Always-on rules
+## Verification and review
 
-These apply in every session, whether or not `brads-engineer` was typed. To run a skill named here, read `.agents/skills/<name>/SKILL.md` and follow it.
-
-For a routine edit following an existing pattern, make the change and review the affected diff and callers. A rename can span a model, view model and view and still need only one final check.
-
-- Use `gated-loop` when the user asks for checkpoints or when later work depends on an intermediate result, such as proving that an existing store opens before moving its readers to the new schema.
-- Use `architect` when the user asks for a design pass. Follow existing ownership and layer conventions for ordinary implementation work.
-- **A choice an experiment can settle:** run it, observe, then recommend. Don't ask the user to decide it.
-- **UI change:** prove it on the simulator with `simslim`. Compiling is not proof.
-- **Bug:** use `tdd` when a cheap unit-test path exists. Otherwise find the root cause before patching.
-- **A change you don't trust:** run `blast-radius`.
-- Use `figure-it-out` for an explicitly requested auditable plan or a large migration with multiple unresolved decisions.
-- Use `deslop` for a requested Swift cleanup pass.
-- Use `technical-writing` when drafting substantive docs or PR explanations and `unslop` for a prose editing pass. Keep routine updates and commit subjects brief.
-- **Review comments, bot or human:** judge each on its merits.
-- Apply a correction to the current task. Use `self-correction` when the user asks to prevent that mistake across future changes.
+- Choose a check that answers the question raised by the change. For a bug, establish the cause and consider a focused regression test.
+- Follow the build rule in Quick Start. For UI verification, use `simslim` to inspect the affected flow.
+- Judge review comments on their merits and keep fixes within the scope of the PR.
 
 ## Rules and what enforces them
 

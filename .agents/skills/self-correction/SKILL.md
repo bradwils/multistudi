@@ -1,12 +1,11 @@
 ---
 name: self-correction
-description: Use for /self-correction or when the user asks for a lasting safeguard against a specific recurring mistake. Find the smallest change that prevents it.
-disable-model-invocation: true
+description: Find a small, in-scope safeguard when the same mistake keeps recurring and a local fix would leave the cause in place.
 ---
 
 # Prevent a recurring mistake
 
-Start with the mistake the user identified. Inspect the relevant code and a past occurrence. An ordinary review correction belongs in the current diff.
+Start with the recurring mistake. Inspect the relevant code and a past occurrence. An ordinary review correction belongs in the current diff.
 
 1. Identify what allowed the mistake. If an existing type or API can rule it out, use it. Otherwise consider a focused SwiftLint rule or Swift Testing case. Use project guidance for decisions that require judgment.
 2. Apply the smallest safeguard within the requested scope. For a lint, name the fix in its diagnostic. For a test, assert the observable behaviour.

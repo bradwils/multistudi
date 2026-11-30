@@ -1,9 +1,8 @@
 ---
 name: gated-loop
 description: >-
-  Use when the user requests checkpoints or when an intermediate result determines
-  whether the next stage can proceed, such as validating a data migration before
-  switching readers. Routine edits following an existing pattern need one final check.
+  Plan checkpoints when intermediate evidence can change the next step or catch
+  a costly mistake early, such as a store migration failing before readers switch.
 ---
 
 # Gated loop
