@@ -252,7 +252,9 @@ Project skills live in `.agents/skills/`. Most run only when typed (`/skill-name
 | `unslop`, `technical-writing` | Prose, docs, PR descriptions and commit messages |
 | `bro`, `in-your-own-words`, `sharpen` | Restate plainly, restate the goal, deepen a prompt |
 
-Subagents are expensive on this plan. Default to none, use `haiku` for judging against a written checklist and `sonnet` for exploration or a second opinion the user asked for, and never run parallel panels.
+**Delegation.** Work in the main thread by default. When the user asks for help from another agent, use one read-only agent and choose by capability from the current harness. For a UI checklist, pick a lightweight reviewer that can open screenshots and UI snapshots. For a codebase sweep or a second opinion, pick an agent that can trace Swift code and cite source lines. Use a premium model only on request.
+
+Before delegation, tell the user which role is running, its scope, and what it will return. Afterwards, report its findings, the evidence you checked, and any edits you made as a result. If the role is unavailable, do the check in the main thread and identify it as your own review.
 
 ## Always-on rules
 

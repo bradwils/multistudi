@@ -1,6 +1,9 @@
 ---
 name: gated-loop
-description: Split multi-step work into checkpoints that each end in a gate the agent must pass before moving on. The gates are, from cheapest: static checks, build, focused tests, and a Haiku-judged simulator check for substantial UI changes. Use for any feature, refactor or migration with more than one step, or when asked to "gate", "checkpoint" or "self-verify" work.
+description: >-
+  Verify multi-step features, refactors and migrations with checkpoint checks.
+  Use for requests to gate, checkpoint or self-verify work. Substantial UI changes
+  use simulator evidence and can receive an independent review on request.
 ---
 
 # Gated loop
@@ -26,7 +29,7 @@ Use the cheapest gate that can fail for the reason you care about. Higher gates 
 | G0 static | Every checkpoint | Free | See G0 below |
 | G1 build | When a unit changes Swift signatures, models or project files, and at the final checkpoint | About a minute; no model tokens beyond the output | `xcodebuildmcp simulator build --project-path studyApp.xcodeproj --scheme studyApp --simulator-name "iPhone 17" --use-latest-os --style minimal` |
 | G2 tests | When a unit changes logic that has or needs a test | Minutes | `xcodebuildmcp simulator test --project-path studyApp.xcodeproj --scheme studyApp --simulator-name "iPhone 17" --use-latest-os --extra-args "-only-testing:studyAppTests/<Suite>" --style minimal` |
-| G3 UI | Only for a substantial UI change, at most once per checkpoint | Simulator time, plus one Haiku call | The **simslim** skill, then the Haiku judge below |
+| G3 UI | Only for a substantial UI change, at most once per checkpoint | Simulator time | The **simslim** skill and the UI checklist below |
 
 G0 is two commands. Both must print no errors:
 
@@ -64,22 +67,16 @@ On NOT VERIFIED, fix and rerun the same gate. After **two** failures on one gate
 
 Never weaken a pass condition or skip a gate to get through it. If the gate itself is wrong, fix the gate as its own change and say so.
 
-## 4. The Haiku UI judge (G3 only)
+## 4. Review UI evidence (G3 only)
 
-The main agent drives the simulator, because it already holds the context. A Haiku subagent then judges the evidence against a checklist. The judge is cheap and has no stake in the change passing.
+The main agent drives the simulator and checks the evidence. When the user requests an independent review, follow **Delegation** in AGENTS.md and choose a read-only reviewer that can inspect the images and snapshots.
 
 1. Before building, write 3 to 6 acceptance checks a screenshot can prove. For example: "The Start button is visible without scrolling on iPhone 17", or "The session row shows the subject code".
 2. Run the **simslim** skill: launch, drive the flow, and save before and after screenshots plus the `snapshot-ui` output for each check.
-3. Spawn one subagent with `model: "haiku"`. Give it this brief:
-
-   > You are judging a UI change. You did not make it. For each check below, open the listed screenshot and UI snapshot files and answer PASS, FAIL or CANNOT TELL, with one sentence of evidence from the image or snapshot. Do not suggest fixes. Do not edit files.
-   > Checks: <the numbered checks>
-   > Evidence: <absolute paths to each screenshot and snapshot>
+3. For each check, open the screenshot and snapshot and record PASS, FAIL or CANNOT TELL with one sentence of evidence. For an independent review, give the reviewer the same checklist and the paths to the evidence.
 
 4. Any FAIL makes the verdict NOT VERIFIED. CANNOT TELL makes it INCONCLUSIVE. Recapture the missing evidence once, then report.
-5. Paste the judge's table into the checkpoint's result.
-
-Run at most one judge per checkpoint, and only one model.
+5. Include the checklist results and evidence paths in the checkpoint report. Say who inspected the evidence.
 
 ## 5. Report
 
@@ -87,9 +84,9 @@ At the end, give one line per checkpoint with the unit, the gate, the verdict an
 
 ## Optional: enforce gates with hooks
 
-Hooks make the harness run a gate, so the agent cannot skip it. They are not installed. Ask the user before adding them to `.claude/settings.json`.
+These optional examples apply to Claude Code. Ask the user before adding a hook to `.claude/settings.json`. In Codex or another harness, run G0 directly and include the verdict in the checkpoint report.
 
 - **Free:** a command `Stop` hook that runs the G0 commands and exits with code 2 when one fails. Claude Code then keeps working with stderr as the reason. Check `stop_hook_active` in the hook input and exit 0 when it is `true`, so the hook cannot loop forever.
-- **Cheap:** a `"type": "prompt"` `Stop` hook with `"model": "haiku"`. It asks whether every checkpoint in the task list has a VERIFIED or reported verdict. It costs one Haiku call per stop.
+- A prompt-based `Stop` hook can ask whether every checkpoint has a reported verdict. Choose an available lightweight text model. This uses one model call per stop.
 
 Adapted from figure-it-out and sequence-verifiable-units in [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT).

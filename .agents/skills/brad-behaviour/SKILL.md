@@ -48,18 +48,7 @@ The **principles** skill holds the principles. Read a section in full before you
 
 ## Subagents and models
 
-Usage is limited, so default to zero subagents. Do the work in the main thread.
-
-- Use a subagent only for:
-  - a read-heavy sweep that would flood the context;
-  - the UI judge in **gated-loop**;
-  - the second opinion in **interrogate**, and only when the user asks for one.
-- Name the model on every subagent call:
-  - `haiku` for judging against a written checklist;
-  - `sonnet` for exploration and a requested second opinion;
-  - never `opus` unless the user asks.
-- Give each subagent one brief: the goal, the files, and what it returns. You own its output. Read the diff it produced and write your own summary.
-- Never run parallel panels or arenas.
+Follow **Delegation** in AGENTS.md. The supported roles are a code reader for a broad sweep, a screenshot reviewer for **gated-loop**, and a second reviewer for **interrogate**. Keep implementation and edits in the main thread.
 
 ## Writing the reply
 

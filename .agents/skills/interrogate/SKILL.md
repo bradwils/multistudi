@@ -35,7 +35,7 @@ Runs follow the gate rules in **gated-loop**: at most one focused test run per f
 
 ## Fresh eyes (optional)
 
-When the user asks for a second opinion, spawn **one** subagent with `model: "sonnet"`. Give it the scope, the intent, and this brief:
+When the user asks for a second opinion, follow **Delegation** in AGENTS.md. Choose a read-only reviewer that can trace Swift code and run the permitted checks. Give it the scope, the intent, and this brief:
 
 > Break this change. Prove each finding with a command and its output. Report only what you ran. Do not edit tracked files.
 
