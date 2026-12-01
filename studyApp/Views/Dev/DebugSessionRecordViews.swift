@@ -105,6 +105,13 @@ struct DebugStudySessionDetailView: View {
                 }
             }
         }
+        Section("Focus") {
+            NavigationLink {
+                DebugSessionFocusView(session: session)
+            } label: {
+                LabeledContent("Focus blocks", value: session.focusBlocks.count.formatted())
+            }
+        }
         Section("Study Sections") {
             let sections = session.sections ?? []
             if sections.isEmpty { Text("—") }
