@@ -88,6 +88,10 @@ struct SessionDetailView: View {
         .navigationTitle(session.subjectName ?? "Session")
     }
 
+    /// A date and time in the session's own time zone, for the Started and Ended rows.
+    ///
+    /// The zone abbreviation is appended only when the session's zone differs from the device's current one,
+    /// so a session studied at home reads as plain local time.
     private func formattedTimestamp(_ date: Date) -> String {
         let text = formattedTime(date, dateStyle: .abbreviated)
         let zone = session.timeZone()
@@ -96,6 +100,10 @@ struct SessionDetailView: View {
         return "\(text) \(abbreviation)"
     }
 
+    /// A short time (optionally with a date) rendered in the session's time zone rather than the device's.
+    ///
+    /// Dates are absolute instants, so the zone passed to the format style decides which clock time is shown.
+    /// Pass a `dateStyle` to include the date; the default shows the time only.
     private func formattedTime(_ date: Date, dateStyle: Date.FormatStyle.DateStyle = .omitted) -> String {
         date.formatted(Date.FormatStyle(date: dateStyle, time: .shortened, timeZone: session.timeZone()))
     }
