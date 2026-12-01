@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugSubjectDetailView: View {
     let subject: Subject
 
@@ -36,6 +37,7 @@ struct DebugSubjectDetailView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugStudySessionDetailView: View {
     let session: StudySession
 
@@ -117,6 +119,7 @@ struct DebugStudySessionDetailView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugStudyBreakDetailView: View {
     let studyBreak: StudyBreak
 
@@ -130,6 +133,7 @@ struct DebugStudyBreakDetailView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugStudySectionDetailView: View {
     let section: StudySection
 
@@ -143,6 +147,7 @@ struct DebugStudySectionDetailView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 private struct DebugStudyIntervalDetailView: View {
     let title: String
     let startedAt: Date
@@ -162,6 +167,7 @@ private struct DebugStudyIntervalDetailView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugSessionLocationDetailView: View {
     let location: SessionLocation
 
@@ -181,6 +187,7 @@ struct DebugSessionLocationDetailView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugRemoteUserDetailView: View {
     let user: RemoteUser
 

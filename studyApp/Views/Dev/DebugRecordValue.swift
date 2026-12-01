@@ -1,5 +1,6 @@
 import Foundation
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 enum DebugRecordValue {
     static func text(_ value: String?) -> String {
         guard let value, !value.isEmpty else { return "—" }

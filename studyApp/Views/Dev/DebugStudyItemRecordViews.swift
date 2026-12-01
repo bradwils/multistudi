@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugStudyItemDetailView: View {
     let item: StudyItem
 
@@ -55,6 +56,7 @@ struct DebugStudyItemDetailView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugFieldValueDetailView: View {
     let value: FieldValue
 
@@ -93,6 +95,7 @@ struct DebugFieldValueDetailView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugFieldDefinitionDetailView: View {
     let definition: FieldDefinition
 
@@ -124,6 +127,7 @@ struct DebugFieldDefinitionDetailView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugTagDetailView: View {
     let tag: Tag
 
@@ -157,6 +161,7 @@ struct DebugTagDetailView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 private struct DebugTagLinks: View {
     let tags: [Tag]
 

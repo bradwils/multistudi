@@ -1,12 +1,10 @@
 //  DebugStudyItemListView.swift
 //  studyApp
 //
-//  DEV ONLY — see CLAUDE.md "Developer-Only Views". Create, open and delete
-//  StudyItems; the detail screen links to the editor.
-
 import SwiftUI
 import SwiftData
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugStudyItemListView: View {
     @Query(sort: \StudyItem.createdAt, order: .reverse) private var items: [StudyItem]
     @Environment(\.modelContext) private var modelContext

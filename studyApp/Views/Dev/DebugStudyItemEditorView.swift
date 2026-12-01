@@ -1,12 +1,10 @@
 //  DebugStudyItemEditorView.swift
 //  studyApp
 //
-//  DEV ONLY — see CLAUDE.md "Developer-Only Views". Edits write straight to the
-//  model, so there is no save button.
-
 import SwiftUI
 import SwiftData
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugStudyItemEditorView: View {
     @Bindable var item: StudyItem
 
@@ -157,6 +155,7 @@ struct DebugStudyItemEditorView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 private struct DebugFieldValueRow: View {
     let value: FieldValue
     let setContent: (FieldContent) -> Void
