@@ -6,15 +6,23 @@ struct DebugFieldDefinitionRow: View {
     @Bindable var definition: FieldDefinition
 
     var body: some View {
-        Toggle(isOn: $definition.isEnabled) {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(definition.name).font(.headline)
-                    Text(summary).font(.caption).foregroundStyle(.secondary)
+        HStack {
+            NavigationLink {
+                DebugFieldDefinitionDetailView(definition: definition)
+            } label: {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(definition.name).font(.headline)
+                        Text(summary).font(.caption).foregroundStyle(.secondary)
+                    }
+                } icon: {
+                    Image(systemName: definition.type.systemImage)
                 }
-            } icon: {
-                Image(systemName: definition.type.systemImage)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            Toggle("Enabled", isOn: $definition.isEnabled)
+                .labelsHidden()
+                .accessibilityLabel("Enable \(definition.name)")
         }
     }
 
