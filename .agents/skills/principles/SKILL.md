@@ -1,6 +1,6 @@
 ---
 name: principles
-description: Engineering principles for this Swift/SwiftUI repo, one section each. Covers laziness, root causes, attacking the premise, proving it works, verifiable units, testing behaviour, modelling the domain, type discipline, migrate-then-delete, experience first, and encoding lessons. Read the relevant section when brad-behaviour, gated-loop or another skill names it.
+description: Engineering principles for this Swift/SwiftUI repo, one section each. Covers laziness, root causes, attacking the premise, proving it works, verifiable units, testing behaviour, modelling the domain, type discipline, migrate-then-delete, experience first, and encoding lessons. Read the relevant section when brads-engineer, gated-loop or another skill names it.
 disable-model-invocation: true
 ---
 
@@ -44,7 +44,7 @@ Check the real thing: run the feature, read the value, or inspect the diff. "It 
 
 *Applies to multi-step work, and to how you order commits and PRs.*
 
-Order work as small units that each end in a state you can check. Do not move on until the current unit's gate passes. The **gated-loop** skill runs this. Deliver in the order that proves the work: the failing test, then the fix; the removal, then the reshape.
+Order work as small units that each end in a state you can check. Use **gated-loop** when a later stage depends on the result of an earlier check. A routine edit can be verified as a single unit. Deliver in the order that proves the work: the failing test, then the fix; the removal, then the reshape.
 
 ## test-behaviour
 
@@ -91,7 +91,7 @@ When implementation convenience conflicts with a better experience, choose the e
 
 ## encode-lessons
 
-*Applies when you write the same instruction a second time, or keep getting the same correction.*
+*Applies when a safeguard in this PR could prevent a recurring mistake.*
 
 Turn the lesson into structure: a SwiftLint custom rule, a type, a test, or a script. Write it as prose only when it needs judgment, and then add an example of the failure. The **self-correction** skill runs this.
 

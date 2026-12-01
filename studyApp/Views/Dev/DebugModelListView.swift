@@ -7,17 +7,26 @@
 import SwiftUI
 import SwiftData
 
-struct DebugModelListView<Model: PersistentModel, RowContent: View>: View {
+struct DebugModelListView<Model: PersistentModel, RowContent: View, Detail: View>: View {
     let title: String
+    private let allowsDeletion: Bool
     @ViewBuilder private var rowContent: (Model) -> RowContent
+    @ViewBuilder private var detail: (Model) -> Detail
 
     @Query private var items: [Model]
     @Environment(\.modelContext) private var modelContext
     @State private var isShowingDeleteAllConfirmation = false
 
-    init(title: String, @ViewBuilder rowContent: @escaping (Model) -> RowContent) {
+    init(
+        title: String,
+        allowsDeletion: Bool = true,
+        @ViewBuilder rowContent: @escaping (Model) -> RowContent,
+        @ViewBuilder detail: @escaping (Model) -> Detail
+    ) {
         self.title = title
+        self.allowsDeletion = allowsDeletion
         self.rowContent = rowContent
+        self.detail = detail
     }
 
     var body: some View {
@@ -26,8 +35,13 @@ struct DebugModelListView<Model: PersistentModel, RowContent: View>: View {
                 ContentUnavailableView("No \(title)", systemImage: "tray")
             } else {
                 ForEach(items, id: \.persistentModelID) { item in
-                    rowContent(item)
-                        .swipeActions {
+                    NavigationLink {
+                        detail(item)
+                    } label: {
+                        rowContent(item)
+                    }
+                    .swipeActions {
+                        if allowsDeletion {
                             Button(role: .destructive) {
                                 modelContext.delete(item)
                                 try? modelContext.save()
@@ -35,18 +49,21 @@ struct DebugModelListView<Model: PersistentModel, RowContent: View>: View {
                                 Label("Delete", systemImage: "trash")
                             }
                         }
+                    }
                 }
             }
         }
         .navigationTitle(title)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(role: .destructive) {
-                    isShowingDeleteAllConfirmation = true
-                } label: {
-                    Label("Delete All", systemImage: "trash")
+            if allowsDeletion {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .destructive) {
+                        isShowingDeleteAllConfirmation = true
+                    } label: {
+                        Label("Delete All", systemImage: "trash")
+                    }
+                    .disabled(items.isEmpty)
                 }
-                .disabled(items.isEmpty)
             }
         }
         .confirmationDialog(

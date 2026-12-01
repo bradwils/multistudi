@@ -14,6 +14,8 @@ struct DebugDataView: View {
     @Query private var breaks: [StudyBreak]
     @Query private var sections: [StudySection]
     @Query private var locations: [SessionLocation]
+    @Query private var remoteUsers: [RemoteUser]
+    @Query private var fieldValues: [FieldValue]
     @Query private var items: [StudyItem]
     @Query private var definitions: [FieldDefinition]
     @Query private var tags: [Tag]
@@ -30,82 +32,113 @@ struct DebugDataView: View {
                 Text("Cosmetic study and focus screen experiments.")
             }
 
-            Section {
-                modelLink(title: "Subjects", systemImage: "book", count: subjects.count) {
-                    DebugModelListView(title: "Subjects") { (subject: Subject) in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("\(subject.name) (\(subject.code))").font(.headline)
-                            Text("\(subject.sessions.count) session(s) · created \(subject.createdAt.formatted(date: .abbreviated, time: .omitted))")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                modelLink(title: "Study Sessions", systemImage: "timer", count: sessions.count) {
-                    DebugModelListView(title: "Study Sessions") { (session: StudySession) in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(session.subjectName ?? "Untitled").font(.headline)
-                            Text("\(session.startedAt.formatted(date: .abbreviated, time: .shortened)) · \(Int(session.totalDuration / 60))m")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                modelLink(title: "Study Breaks", systemImage: "cup.and.saucer", count: breaks.count) {
-                    DebugModelListView(title: "Study Breaks") { (studyBreak: StudyBreak) in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(studyBreak.startedAt.formatted(date: .abbreviated, time: .shortened)).font(.headline)
-                            Text("\(Int(studyBreak.duration / 60))m").font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                modelLink(title: "Study Sections", systemImage: "chart.bar", count: sections.count) {
-                    DebugModelListView(title: "Study Sections") { (section: StudySection) in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(section.startedAt.formatted(date: .abbreviated, time: .shortened)).font(.headline)
-                            Text("\(Int(section.duration / 60))m").font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                modelLink(title: "Session Locations", systemImage: "mappin.and.ellipse", count: locations.count) {
-                    DebugModelListView(title: "Session Locations") { (location: SessionLocation) in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(location.locationLabel.isEmpty ? "Untitled" : location.locationLabel).font(.headline)
-                            if let description = location.locationDescription {
-                                Text(description).font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                }
-            } header: {
-                Text("SwiftData Models")
-            } footer: {
-                Text("Tap a model to view, inspect, or delete individual records.")
-            }
-
-            Section {
-                NavigationLink {
-                    DebugStudyItemListView()
-                } label: {
-                    countLabel("Study Items", systemImage: "checklist", count: items.count)
-                }
-                NavigationLink {
-                    DebugFieldDefinitionListView()
-                } label: {
-                    countLabel("Field Definitions", systemImage: "list.bullet.rectangle", count: definitions.count)
-                }
-                NavigationLink {
-                    DebugTagListView()
-                } label: {
-                    countLabel("Tags", systemImage: "tag", count: tags.count)
-                }
-            } header: {
-                Text("Study Items")
-            } footer: {
-                Text("Create, edit and delete items, their field definitions and global tags.")
-            }
+            swiftDataModels
+            studyItemModels
         }
         .navigationTitle("Debug Data")
+    }
+
+    private var swiftDataModels: some View {
+        Section {
+            modelLink(title: "Subjects", systemImage: "book", count: subjects.count) {
+                DebugModelListView(title: "Subjects") { (subject: Subject) in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(subject.name) (\(subject.code))").font(.headline)
+                        Text("\(subject.sessions.count) session(s) · created \(subject.createdAt.formatted(date: .abbreviated, time: .omitted))")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                } detail: {
+                    DebugSubjectDetailView(subject: $0)
+                }
+            }
+            modelLink(title: "Study Sessions", systemImage: "timer", count: sessions.count) {
+                DebugModelListView(title: "Study Sessions") { (session: StudySession) in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(session.subjectName ?? "Untitled").font(.headline)
+                        Text("\(session.startedAt.formatted(date: .abbreviated, time: .shortened)) · \(Int(session.totalDuration / 60))m")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                } detail: {
+                    DebugStudySessionDetailView(session: $0)
+                }
+            }
+            modelLink(title: "Study Breaks", systemImage: "cup.and.saucer", count: breaks.count) {
+                DebugModelListView(title: "Study Breaks") { (studyBreak: StudyBreak) in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(studyBreak.startedAt.formatted(date: .abbreviated, time: .shortened)).font(.headline)
+                        Text("\(Int(studyBreak.duration / 60))m").font(.caption).foregroundStyle(.secondary)
+                    }
+                } detail: {
+                    DebugStudyBreakDetailView(studyBreak: $0)
+                }
+            }
+            modelLink(title: "Study Sections", systemImage: "chart.bar", count: sections.count) {
+                DebugModelListView(title: "Study Sections") { (section: StudySection) in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(section.startedAt.formatted(date: .abbreviated, time: .shortened)).font(.headline)
+                        Text("\(Int(section.duration / 60))m").font(.caption).foregroundStyle(.secondary)
+                    }
+                } detail: {
+                    DebugStudySectionDetailView(section: $0)
+                }
+            }
+            modelLink(title: "Session Locations", systemImage: "mappin.and.ellipse", count: locations.count) {
+                DebugModelListView(title: "Session Locations") { (location: SessionLocation) in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(location.locationLabel.isEmpty ? "Untitled" : location.locationLabel).font(.headline)
+                        if let description = location.locationDescription {
+                            Text(description).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                } detail: {
+                    DebugSessionLocationDetailView(location: $0)
+                }
+            }
+            modelLink(title: "Remote Users", systemImage: "person.2", count: remoteUsers.count) {
+                DebugModelListView(title: "Remote Users", allowsDeletion: false) { (user: RemoteUser) in
+                    Text(DebugRecordValue.text(user.displayName))
+                } detail: {
+                    DebugRemoteUserDetailView(user: $0)
+                }
+            }
+        } header: {
+            Text("SwiftData Models")
+        } footer: {
+            Text("Open a model list to inspect individual records.")
+        }
+    }
+
+    private var studyItemModels: some View {
+        Section {
+            NavigationLink {
+                DebugStudyItemListView()
+            } label: {
+                countLabel("Study Items", systemImage: "checklist", count: items.count)
+            }
+            NavigationLink {
+                DebugFieldDefinitionListView()
+            } label: {
+                countLabel("Field Definitions", systemImage: "list.bullet.rectangle", count: definitions.count)
+            }
+            modelLink(title: "Field Values", systemImage: "text.alignleft", count: fieldValues.count) {
+                DebugModelListView(title: "Field Values", allowsDeletion: false) { (value: FieldValue) in
+                    LabeledContent(DebugRecordValue.fieldName(value), value: DebugRecordValue.fieldContent(value.content))
+                } detail: {
+                    DebugFieldValueDetailView(value: $0)
+                }
+            }
+            NavigationLink {
+                DebugTagListView()
+            } label: {
+                countLabel("Tags", systemImage: "tag", count: tags.count)
+            }
+        } header: {
+            Text("Study Items")
+        } footer: {
+            Text("Inspect stored values and manage items, field definitions and global tags.")
+        }
     }
 
     private func countLabel(_ title: String, systemImage: String, count: Int) -> some View {
@@ -126,11 +159,7 @@ struct DebugDataView: View {
         NavigationLink {
             destination()
         } label: {
-            LabeledContent {
-                Text("\(count)").monospacedDigit()
-            } label: {
-                Label(title, systemImage: systemImage)
-            }
+            countLabel(title, systemImage: systemImage, count: count)
         }
     }
 }
@@ -140,8 +169,7 @@ struct DebugDataView: View {
         DebugDataView()
     }
     .modelContainer(
-        for: [Subject.self, StudySession.self, StudyBreak.self, StudySection.self, SessionLocation.self,
-              StudyItem.self, FieldDefinition.self, FieldValue.self, Tag.self],
+        for: AppSchema.models,
         inMemory: true
     )
 }

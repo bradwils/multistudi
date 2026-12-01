@@ -1,6 +1,6 @@
 ---
 name: unslop
-description: Cut AI tells from any writing, including replies, docs, PR descriptions, commit messages, App Store copy and marketing text.
+description: Edit prose for clarity and remove AI tells when polishing a draft or when the user requests a writing pass.
 ---
 
 # Unslop

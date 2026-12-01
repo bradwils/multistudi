@@ -28,13 +28,13 @@ For each fact the change's safety depends on, get it as far down this list as is
 
 Step 4 is usually one small Swift Testing case in `studyAppTests/` that uses the real model types with an isolated in-memory `ModelContainer` and an injected clock, like the existing ones in `studyAppTests/`. For pure logic with no SwiftData or UIKit, a standalone `swift script.swift` run is cheaper. Never write a UI test as proof unless the user asks; AGENTS.md reserves them for end-to-end testing.
 
-**Build rule.** Running the proof test is a gate, so the build rule in AGENTS.md allows it. Run it once, focused on the one suite:
+**Build rule.** When AGENTS.md permits running the app test, use the one relevant suite:
 
 ```bash
 xcodebuildmcp simulator test --project-path studyApp.xcodeproj --scheme studyApp --simulator-name "iPhone 17" --use-latest-os --extra-args "-only-testing:studyAppTests/<Suite>" --style minimal
 ```
 
-If the user has said not to build in this session, write the test, show the command, and mark the fact "proven by test, not run", which is step 3 at best. For step 5, use the **simslim** skill.
+If the test cannot run because permission or tooling is missing, report the strongest evidence you have and mark executable verification as unverified. For an authorized simulator reproduction in step 5, use **simslim**.
 
 ## Steps
 

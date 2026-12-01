@@ -31,8 +31,12 @@ struct DebugTagListView: View {
                 }
                 ForEach(tags) { tag in
                     HStack {
-                        Text(tag.key)
-                        Spacer()
+                        NavigationLink {
+                            DebugTagDetailView(tag: tag)
+                        } label: {
+                            Text(tag.key)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                         colorMenu(selection: Binding(get: { tag.color }, set: { tag.color = $0 }))
                     }
                     .swipeActions {
