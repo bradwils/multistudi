@@ -2,7 +2,7 @@
 //  studyApp
 //
 //  DEV ONLY — see CLAUDE.md "Developer-Only Views". Create, open and delete
-//  StudyItems; the editor shows every property and field value.
+//  StudyItems; the detail screen links to the editor.
 
 import SwiftUI
 import SwiftData
@@ -20,7 +20,7 @@ struct DebugStudyItemListView: View {
                 ContentUnavailableView("No Study Items", systemImage: "checklist", description: Text("Tap + to create one."))
             }
             ForEach(items) { item in
-                NavigationLink { DebugStudyItemEditorView(item: item) } label: { row(for: item) }
+                NavigationLink { DebugStudyItemDetailView(item: item) } label: { row(for: item) }
                     .swipeActions {
                         Button(role: .destructive) {
                             vm.delete(item, context: modelContext)

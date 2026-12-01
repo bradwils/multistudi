@@ -133,6 +133,15 @@ var sessions: [StudySession]
 - Example: `Views/Dev/DebugDataView.swift` / `DebugModelListView.swift` — lists every registered SwiftData model with live counts, and lets you inspect or delete individual/all records. Linked from a toolbar button on `SettingsView`.
 - Focus Design Lab: `Views/Dev/DesignLab/` holds cosmetic study/focus screen experiments, opened from the first row of `DebugDataView` (`FocusLabListView`). Each design is a case in `FocusLabDesign` and a folder under `Designs/`; they run on the mock `FocusLabSession` (`ViewModels/Dev/`), never on SwiftData. Every focus screen, real or lab, conforms to `FocusPagerScreen` (`Views/Focus/Pager/`, not dev-only) and is rendered by `FocusPagerScaffold`: the real screen through `FocusSessionContent`, each design through `FocusLabScreen` (`Kit/`), a thin refinement that answers `phase` and `sessionID` from the mock `session`. A screen supplies only its backdrop, timer face, optional overlay, and `header(for:_:)` / `content(for:_:)` switching over `FocusPage`. The scaffold owns the real screen's structure: `FocusPager` over a caller-owned `FocusScreenState` (pages from `FocusPagePolicy.availablePages(for: phase)`, lock, unlock on `sessionID` change), the pinned timer, and a `FocusPageScaffold` per page with the header band and timer gap (the real screen's `FocusPagerLayout` sizing, overridable via `slots(standard:)`) in a `FocusPagerLayout.maxContentWidth` centred column. Designs stay in the lab; to promote one, conform it to `FocusPagerScreen` against `StudyTrackingViewModel` in place of `FocusSessionContent`. Shared clock and helpers also live in `Kit/`. Every design folder has the same layout, described in its `README.md`: `<Name>Design.swift` (the conformance only), `<Name>Backdrop.swift`, `<Name>TrackingPage.swift` and `<Name>FocusPage.swift` (each holding that page's header and body views), `<Name>Kit.swift` (palette, fonts, layout constants, small shared views), plus any design-specific drawing or maths file.
 
+**Dev Menu Coverage** (Debug Data, `Views/Dev/DebugDataView.swift`):
+- Every model in `AppSchema.models` is reachable from the dev menu. A model that only exists as part of another, such as `FieldValue`, can be reached through its parent
+- Every record opens a detail view, including records hidden from regular app flows or detached from their usual parent
+- The detail view shows all relevant saved fields in named sections, plus useful calculated values such as a session's active time. Empty values show as "—" instead of being hidden
+- Related records appear in the detail view and can be opened from there
+- Low-value technical details, such as full IDs, go in a small "Technical" section at the bottom
+- Viewing is required. Add editing only where it helps with testing
+- Adding, changing or removing a model or field includes updating the dev menu in the same PR
+
 ---
 
 ## Common Tasks
@@ -140,8 +149,9 @@ var sessions: [StudySession]
 ### Adding a New Model
 
 1. Create in `Models/` as `@Model final class`
-2. Add to `.modelContainer(for: [...])` in `StudyAppApp.swift`
+2. Add to `AppSchema.models` in `App/AppSchema.swift`
 3. Default all properties; use `@Attribute(.unique)` on ID fields
+4. Add it to the dev menu (see Dev Menu Coverage)
 
 ### Previews with SwiftData
 
