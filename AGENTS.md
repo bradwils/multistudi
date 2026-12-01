@@ -135,7 +135,7 @@ var sessions: [StudySession]
 
 **Dev Menu Coverage** (Debug Data, `Views/Dev/DebugDataView.swift`):
 - Every model in `AppSchema.models` is reachable from the dev menu. A model that only exists as part of another, such as `FieldValue`, can be reached through its parent
-- Every record opens a detail view. A list row alone isn't enough
+- Every record opens a detail view, including records hidden from regular app flows or detached from their usual parent
 - The detail view shows all relevant saved fields in named sections, plus useful calculated values such as a session's active time. Empty values show as "—" instead of being hidden
 - Related records appear in the detail view and can be opened from there
 - Low-value technical details, such as full IDs, go in a small "Technical" section at the bottom
