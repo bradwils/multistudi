@@ -6,21 +6,21 @@ This file provides guidance to agents (Claude Code / Codex) when working with co
 
 ## Quick Start
 
-**Build rule.** Never build after each edit. Build or run tests only:
-- when the user asks for it;
-- at a gate in the `gated-loop` skill, at most once per checkpoint;
-- inside the `simslim`, `tdd` and `blast-radius` skills, which run one build or one focused test as their proof.
+**Build rule.** Choose the smallest check that answers a specific question about the change.
 
-Prefer `xcodebuildmcp ... --style minimal` and read only the errors. If the user says "no builds" in a session, verify by reading the code and say a build was not run.
+- **Targeted compiler checks** are allowed when the required compiler and SDK are available. Type-check changed files when the relevant imports, dependencies and compiler settings can be reproduced without building the app. Good reasons include a changed Swift signature, an actor-isolation issue or a new SDK API. Use review or static checks for docs, copy and simple colour edits.
+- **Simulator checks** are included in large-scale app work, such as a multi-screen feature, a navigation overhaul or a substantial persistence or lifecycle change. Run the focused simulator build, test or interactive check when it answers a specific question about that work. On smaller tasks, a simulator build or run requires a direct user request, including a compile-only simulator build or a test that uses the simulator. Suggest one when it would answer an important question, such as whether a clipped button is visible at large text sizes.
+- **Other app builds, device runs and explicitly starting a CI build** require a direct user request.
+- **Reporting.** Before an Xcode check, state what it will verify, whether it boots a simulator, and the expected elapsed time if known. Afterward, report the result, elapsed time and any remaining gap. If permission or tooling is missing, including on Linux for iOS checks, continue with available checks. Report the outstanding check as unverified and give the exact command or reproduction steps. Follow tighter session instructions when given.
 
-**Run on a simulator:** use the `simslim` skill. It slims the simulator's background daemons with `simslim` and drives the app with `xcodebuildmcp`. Do not use the desktop simulator panel for verification.
+**Run on a simulator (see the build rule):** use `simslim` for interactive app verification. It slims the simulator's background daemons and drives the app with `xcodebuildmcp`. Do not use the desktop simulator panel for verification.
 
-**Build Simulator (raw command, when the user asks):**
+**Build for the simulator (see the build rule):**
 ```bash
-xcodebuild build -project studyApp.xcodeproj -scheme studyApp -destination generic/platform=iOS
+xcodebuild build -project studyApp.xcodeproj -scheme studyApp -destination 'generic/platform=iOS Simulator'
 ```
 
-**Build on-device:**
+**Build on-device (when the user asks):**
 Find the phone and copy its identifier (phone must be unlocked, plugged in or on same Wi-Fi, and trusted)
 ```bash
 xcrun devicectl list devices
@@ -40,13 +40,13 @@ xcrun devicectl device process launch --device $UDID --console $BUNDLE_ID
 ```
 
 
-**Run tests:**
+**Run app tests (see the build rule):**
 ```bash
 xcodebuild test -project studyApp.xcodeproj -scheme studyApp
 ```
 *later,we'll update this to only include core tests. UI tests are effectivley useless, except for specific flows.*
 
-**UI tests.** Never write or edit UI tests (`studyAppUITests/`) unless the user explicitly asks. They are reserved for end-to-end testing later in the dev cycle. Cover logic with Swift Testing unit tests in `studyAppTests/`, and prove UI changes on the simulator with the `simslim` skill.
+**UI tests.** Never write or edit UI tests (`studyAppUITests/`) unless the user explicitly asks. They are reserved for end-to-end testing later in the dev cycle. Cover logic with Swift Testing unit tests in `studyAppTests/`, and use `simslim` for authorized interactive UI checks.
 ---
 
 ## Architecture Overview
@@ -146,6 +146,15 @@ var sessions: [StudySession]
 - Example: `Views/Dev/DebugDataView.swift` / `DebugModelListView.swift` — lists every registered SwiftData model with live counts, and lets you inspect or delete individual/all records. Linked from a toolbar button on `SettingsView`.
 - Focus Design Lab: `Views/Dev/DesignLab/` holds cosmetic study/focus screen experiments, opened from the first row of `DebugDataView` (`FocusLabListView`). Each design is a case in `FocusLabDesign` and a folder under `Designs/`; they run on the mock `FocusLabSession` (`ViewModels/Dev/`), never on SwiftData. Every focus screen, real or lab, conforms to `FocusPagerScreen` (`Views/Focus/Pager/`, not dev-only) and is rendered by `FocusPagerScaffold`: the real screen through `FocusSessionContent`, each design through `FocusLabScreen` (`Kit/`), a thin refinement that answers `phase` and `sessionID` from the mock `session`. A screen supplies only its backdrop, timer face, optional overlay, and `header(for:_:)` / `content(for:_:)` switching over `FocusPage`. The scaffold owns the real screen's structure: `FocusPager` over a caller-owned `FocusScreenState` (pages from `FocusPagePolicy.availablePages(for: phase)`, lock, unlock on `sessionID` change), the pinned timer, and a `FocusPageScaffold` per page with the header band and timer gap (the real screen's `FocusPagerLayout` sizing, overridable via `slots(standard:)`) in a `FocusPagerLayout.maxContentWidth` centred column. Designs stay in the lab; to promote one, conform it to `FocusPagerScreen` against `StudyTrackingViewModel` in place of `FocusSessionContent`. Shared clock and helpers also live in `Kit/`. Every design folder has the same layout, described in its `README.md`: `<Name>Design.swift` (the conformance only), `<Name>Backdrop.swift`, `<Name>TrackingPage.swift` and `<Name>FocusPage.swift` (each holding that page's header and body views), `<Name>Kit.swift` (palette, fonts, layout constants, small shared views), plus any design-specific drawing or maths file.
 
+**Dev Menu Coverage** (Debug Data, `Views/Dev/DebugDataView.swift`):
+- Every model in `AppSchema.models` is reachable from the dev menu. A model that only exists as part of another, such as `FieldValue`, can be reached through its parent
+- Every record opens a detail view, including records hidden from regular app flows or detached from their usual parent
+- The detail view shows all relevant saved fields in named sections, plus useful calculated values such as a session's active time. Empty values show as "—" instead of being hidden
+- Related records appear in the detail view and can be opened from there
+- Low-value technical details, such as full IDs, go in a small "Technical" section at the bottom
+- Viewing is required. Add editing only where it helps with testing
+- Adding, changing or removing a model or field includes updating the dev menu in the same PR
+
 ---
 
 ## Common Tasks
@@ -153,8 +162,9 @@ var sessions: [StudySession]
 ### Adding a New Model
 
 1. Create in `Models/` as `@Model final class`
-2. Add to `.modelContainer(for: [...])` in `StudyAppApp.swift`
+2. Add to `AppSchema.models` in `App/AppSchema.swift`
 3. Default all properties; use `@Attribute(.unique)` on ID fields
+4. Add it to the dev menu (see Dev Menu Coverage)
 
 ### Previews with SwiftData
 
@@ -231,44 +241,38 @@ Flow is always `feature` → `dev` → `UAT-testflight` → `master`. Full detai
 
 # Agent Skills and Gates
 
-Project skills live in `.agents/skills/`. Most run only when typed (`/skill-name`). `simslim`, `gated-loop`, `unslop` and `xc-documentation` also load automatically when a task matches. When one skill tells you to run another, read `.agents/skills/<name>/SKILL.md` and follow it in full.
+Use a skill when it will improve the PR. It might help you choose between designs, catch a regression, or make a difficult change easier to review. If reading the diff and its callers answers the question, finish there. Tokens and review time matter. Spend them where a deeper pass improves quality, even on a small change.
+
+Skills live in `.agents/skills/`. Use the same judgment when one skill points to another.
 
 | Skill | Use it for |
 |---|---|
-| `brad-behaviour` | Typed for rigorous work: adds the principles map, pause points and reply style on top of the always-on rules |
-| `gated-loop` | Multi-step work: checkpoints, each passing a gate (static, build, test, UI) before the next |
+| `brads-engineer` | Brad’s working style for decisions and progress the reviewer needs to follow |
+| `gated-loop` | Staged changes where the result of one check determines whether the next stage can proceed |
 | `simslim` | Running, driving and proving the app on a slimmed simulator with `xcodebuildmcp` |
 | `principles` | Engineering principles, one section each, cited by the other skills |
-| `architect` | Types, signatures and file placement before code |
+| `architect` | Compare designs when the choice affects ownership, callers or future changes |
 | `tdd` | A bug with a cheap Swift Testing path: failing test first |
 | `blast-radius` | What a Swift change could break beyond the diff, with one fact proven |
 | `interrogate` | Adversarial review where only findings proven by a run survive |
-| `figure-it-out` | Large or unattended work: an auditable plan and decision log |
-| `deslop` | Before every commit: remove AI slop from the Swift diff |
+| `figure-it-out` | Plan uncertain work when a record of decisions will help the reviewer |
+| `deslop` | Simplify Swift changes whose complexity obscures their behaviour |
 | `xc-documentation` | DocC comments on a type |
 | `how` / `why` | How code works (from the code) / why it is that way (from git and PRs) |
-| `self-correction` | Turn a repeated correction into a lint, type or test |
+| `self-correction` | Prevent a recurring mistake with a safeguard that fits the PR |
 | `reflect` | After a long task: route lessons into skill edits |
-| `unslop`, `technical-writing` | Prose, docs, PR descriptions and commit messages |
+| `unslop`, `technical-writing` | Polishing a draft or explaining a substantive technical change |
 | `bro`, `in-your-own-words`, `sharpen` | Restate plainly, restate the goal, deepen a prompt |
 
-Subagents are expensive on this plan. Default to none, use `haiku` for judging against a written checklist and `sonnet` for exploration or a second opinion the user asked for, and never run parallel panels.
+**Delegation.** Work in the main thread by default. When the user asks for help from another agent, use one read-only agent and choose by capability from the current harness. For a UI checklist, pick a lightweight reviewer that can open screenshots and UI snapshots. For a codebase sweep or a second opinion, pick an agent that can trace Swift code and cite source lines. Use a premium model only on request.
 
-## Always-on rules
+Before delegation, tell the user which role is running, its scope, and what it will return. Afterwards, report its findings, the evidence you checked, and any edits you made as a result. If the role is unavailable, do the check in the main thread and identify it as your own review.
 
-These apply in every session, whether or not `brad-behaviour` was typed. To run a skill named here, read `.agents/skills/<name>/SKILL.md` and follow it.
+## Verification and review
 
-- **More than one step:** run `gated-loop`. Each checkpoint passes its gate before the next starts.
-- **Crossing a type or layer boundary:** run `architect` before writing code.
-- **A choice an experiment can settle:** run it, observe, then recommend. Don't ask the user to decide it.
-- **UI change:** prove it on the simulator with `simslim`. Compiling is not proof.
-- **Bug:** use `tdd` when a cheap unit-test path exists. Otherwise find the root cause before patching.
-- **A change you don't trust:** run `blast-radius`.
-- **Large, multi-part or unattended work:** run `figure-it-out`.
-- **Before a commit:** run `deslop` over the diff.
-- **Prose:** apply `unslop`. Docs, PR descriptions and commit messages also get `technical-writing`.
-- **Review comments, bot or human:** judge each on its merits.
-- **The same correction twice:** run `self-correction`.
+- Choose a check that answers the question raised by the change. For a bug, establish the cause and consider a focused regression test.
+- Follow the build rule in Quick Start. For an authorized interactive check, use `simslim` to inspect the affected flow.
+- Judge review comments on their merits and keep fixes within the scope of the PR.
 
 ## Rules and what enforces them
 
@@ -299,7 +303,7 @@ Touch only what the task requires. Don't improve adjacent code. Match existing s
 
 ## 4. Goal-Driven Execution
 
-Transform tasks into verifiable goals before starting. For multi-step work, state a brief plan with a verify step for each:
+Transform tasks into verifiable goals before starting. For staged work that needs checkpoints, state a brief plan with a check for each stage:
 ```
 1. [Step] → verify: [check]
 2. [Step] → verify: [check]
@@ -318,7 +322,7 @@ checklists in `.github/PULL_REQUEST_TEMPLATE/`.
 - Build number = Xcode Cloud counter − `ci_scripts/build_number_offset`; when bumping `MARKETING_VERSION`, set the offset in the same commit
 - `ci_scripts/` must exist on every branch that builds — Xcode Cloud reads it from the branch being built
 - Keep `.swiftlint.yml` and `.github/workflows/swiftlint.yml` aligned across `master`, `UAT-testflight` and `dev`. CI explicitly requires the config; validate the PR merge result with SwiftLint 0.65.1 before merging.
-- Build an open PR on demand: put `/testflight` on its own line in the PR description (or in a comment on it, from a collaborator). `.github/workflows/testflight-pr.yml` asks Xcode Cloud to build the PR's branch with the `PR TestFlight` workflow, which distributes to the internal TestFlight group. Editing the description only re-triggers when the body itself changed; comment `/testflight` again to rebuild after new pushes
+- Request an internal TestFlight build by putting `/testflight` on its own line in the PR description or in a collaborator comment. See [PR builds](pipeline.md#pr-builds) for event behavior and manual start requirements.
 - The Settings footer shows `lane · build time (AEST/AEDT) · version (build)`, stamped by CI
 - If workflows change, the documents must always be updated. This can also be confirmed with the user before editing, if there was a manual change required.
 

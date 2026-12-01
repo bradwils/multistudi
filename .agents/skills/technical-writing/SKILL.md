@@ -1,7 +1,6 @@
 ---
 name: technical-writing
-description: "Layered technical-writing standard: Diátaxis structure, Google developer style sentences, STE instruction rules, Global English syntax. Use for /technical-writing or when writing or reviewing docs, READMEs, PR descriptions or commit messages."
-disable-model-invocation: true
+description: "Layered technical-writing standard: Diátaxis structure, Google developer style sentences, STE instruction rules, Global English syntax. Use for /technical-writing or when drafting or reviewing substantive documentation or a PR explanation."
 ---
 
 
@@ -65,7 +64,7 @@ One document, one mode. Don't mix modes. Split and link instead.
 
 ## Voice and repo specifics
 
-- Apply the **unslop** skill to every doc this skill touches. That skill owns the slop-pattern catalog: AI vocabulary, filler, hedging, formatting tells.
+- Use **unslop** if filler or vague wording makes a draft hard to follow.
 - PR descriptions and commit messages are writing too. Every layer except Diátaxis applies to them. Fill this repo's PR templates in `.github/` instead of inventing headings. A PR body is a briefing that a reviewer can read in under a minute. Do not paste logs, SHA lists or metric tables. Link them.
 - Commit titles follow Conventional Commits and the agent suffix in AGENTS.md. They appear in TestFlight notes, so write them for a tester.
 - Product UI strings are not documentation. Use the **design:ux-copy** skill for those.

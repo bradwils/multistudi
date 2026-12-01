@@ -14,7 +14,7 @@ If the scope is ambiguous, state your interpretation and explore. The user can r
 
 Read the code yourself. Start from the entry point the question names, then follow calls through the layers: View, ViewModel, Model, and SwiftData. Read whole functions, not just search hits. Note each claim's `file:line` as you go.
 
-Use one subagent only when the answer needs a sweep across more than about 15 files. Give it `subagent_type: "Explore"` and `model: "sonnet"`, plus the question and the files to start from. Ask it to return claims with `file:line`, not prose.
+If the user asks for another agent on a broad sweep (roughly 15 files or more), follow **Delegation** in AGENTS.md. Give the code reader the question and starting files. Ask for a source location for each claim and verify the cited lines yourself.
 
 ## 2. Explain
 
