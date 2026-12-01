@@ -10,7 +10,7 @@ Drive studyApp the way a user does, on a simulator that has had unneeded Apple d
 - `simslim` (`/opt/homebrew/bin/simslim`) slims a simulator and checks it.
 - `xcodebuildmcp` (`/opt/homebrew/bin/xcodebuildmcp`) builds, launches and drives the app. Run `xcodebuildmcp <workflow> <tool> --help` for any flag not shown here.
 
-Building is allowed here under the build rule in AGENTS.md. Build once per verification run, not after each edit.
+Follow the build rule in AGENTS.md. A simulator build or run requires a direct user request. Use the run to answer the specific runtime or visual question, and build once when the app binary needs updating.
 
 Fixed values:
 

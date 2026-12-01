@@ -6,21 +6,20 @@ This file provides guidance to agents (Claude Code / Codex) when working with co
 
 ## Quick Start
 
-**Build rule.** Never build after each edit. Build or run tests only:
-- when the user asks for it;
-- at a gate in the `gated-loop` skill, at most once per checkpoint;
-- inside the `simslim`, `tdd` and `blast-radius` skills, which run one build or one focused test as their proof.
+**Build rule.** Choose the smallest check that answers a specific question about the change.
 
-Prefer `xcodebuildmcp ... --style minimal` and read only the errors. If the user says "no builds" in a session, verify by reading the code and say a build was not run.
+- **Targeted compiler checks** are allowed when the required compiler and SDK are available. Type-check changed files when the relevant imports, dependencies and compiler settings can be reproduced without building the app. Good reasons include a changed Swift signature, an actor-isolation issue or a new SDK API. Use review or static checks for docs, copy and simple colour edits.
+- **App builds and simulator use** require a direct user request. This includes compile-only builds targeting the simulator, tests that build the app or use a simulator, device builds or runs, and explicitly starting a CI build. Suggest a simulator check when it can answer an important runtime or visual question, such as whether a new navigation flow works or a clipped button is visible at large text sizes. If a targeted check needs an app build to be meaningful, explain the gap and ask before building.
+- **Reporting.** Before an Xcode check, state what it will verify, whether it boots a simulator, and the expected elapsed time if known. Afterward, report the result, elapsed time and any remaining gap. If permission or tooling is missing, including on Linux for iOS checks, continue with available checks. Report the outstanding check as unverified and give the exact command or reproduction steps. Follow tighter session instructions when given.
 
-**Run on a simulator:** use the `simslim` skill. It slims the simulator's background daemons with `simslim` and drives the app with `xcodebuildmcp`. Do not use the desktop simulator panel for verification.
+**Run on a simulator (when the user asks):** use `simslim` for interactive app verification. It slims the simulator's background daemons and drives the app with `xcodebuildmcp`. Do not use the desktop simulator panel for verification.
 
-**Build Simulator (raw command, when the user asks):**
+**Build for the simulator (when the user asks):**
 ```bash
-xcodebuild build -project studyApp.xcodeproj -scheme studyApp -destination generic/platform=iOS
+xcodebuild build -project studyApp.xcodeproj -scheme studyApp -destination 'generic/platform=iOS Simulator'
 ```
 
-**Build on-device:**
+**Build on-device (when the user asks):**
 Find the phone and copy its identifier (phone must be unlocked, plugged in or on same Wi-Fi, and trusted)
 ```bash
 xcrun devicectl list devices
@@ -40,13 +39,13 @@ xcrun devicectl device process launch --device $UDID --console $BUNDLE_ID
 ```
 
 
-**Run tests:**
+**Run app tests (when the user asks):**
 ```bash
 xcodebuild test -project studyApp.xcodeproj -scheme studyApp
 ```
 *later,we'll update this to only include core tests. UI tests are effectivley useless, except for specific flows.*
 
-**UI tests.** Never write or edit UI tests (`studyAppUITests/`) unless the user explicitly asks. They are reserved for end-to-end testing later in the dev cycle. Cover logic with Swift Testing unit tests in `studyAppTests/`, and prove UI changes on the simulator with the `simslim` skill.
+**UI tests.** Never write or edit UI tests (`studyAppUITests/`) unless the user explicitly asks. They are reserved for end-to-end testing later in the dev cycle. Cover logic with Swift Testing unit tests in `studyAppTests/`, and use `simslim` for authorized interactive UI checks.
 ---
 
 ## Architecture Overview
@@ -261,7 +260,7 @@ Before delegation, tell the user which role is running, its scope, and what it w
 ## Verification and review
 
 - Choose a check that answers the question raised by the change. For a bug, establish the cause and consider a focused regression test.
-- Follow the build rule in Quick Start. For UI verification, use `simslim` to inspect the affected flow.
+- Follow the build rule in Quick Start. For an authorized interactive check, use `simslim` to inspect the affected flow.
 - Judge review comments on their merits and keep fixes within the scope of the PR.
 
 ## Rules and what enforces them

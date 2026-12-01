@@ -7,7 +7,7 @@ description: >-
 
 # Gated loop
 
-Work moves forward only through gates. A gate is a check that runs on the real artifact and returns a verdict. The agent does not judge its own work by reading it back.
+A gate is a check on the real artifact tied to a pass condition. Use its verdict to decide which work can proceed.
 
 ## 1. Plan the checkpoints first
 
@@ -17,37 +17,24 @@ Before editing, write the checkpoint list into the task list. Each entry has thr
 - **Gate.** The cheapest gate from the table below that would catch this unit's likely failure.
 - **Pass condition.** A sentence that a command's output can prove true or false, such as "`StudySessionTests` passes" or "the Sessions tab lists the new session after relaunch".
 
-Order the units so each one builds on a verified one, riskiest unknown first. See **sequence-verifiable-units** in **principles**.
+Order the units by dependency, riskiest unknown first. See **sequence-verifiable-units** in **principles**.
 
 ## 2. Gates, cheapest first
 
 Use the cheapest gate that can fail for the reason you care about. Higher gates cost time and usage, so they run only where the table says.
 
-| Gate | Runs | Cost | Command |
-|---|---|---|---|
-| G0 static | Every checkpoint | Free | See G0 below |
-| G1 build | When a unit changes Swift signatures, models or project files, and at the final checkpoint | About a minute; no model tokens beyond the output | `xcodebuildmcp simulator build --project-path studyApp.xcodeproj --scheme studyApp --simulator-name "iPhone 17" --use-latest-os --style minimal` |
-| G2 tests | When a unit changes logic that has or needs a test | Minutes | `xcodebuildmcp simulator test --project-path studyApp.xcodeproj --scheme studyApp --simulator-name "iPhone 17" --use-latest-os --extra-args "-only-testing:studyAppTests/<Suite>" --style minimal` |
-| G3 UI | Only for a substantial UI change, at most once per checkpoint | Simulator time | The **simslim** skill and the UI checklist below |
+| Gate | When to choose it | Check |
+|---|---|---|
+| G0 static | Every checkpoint | Check the diff and lint changed Swift files where SwiftLint is available. |
+| G1 compile | A particular signature, SDK API or isolation change needs compiler evidence. | Type-check the affected files with the required dependencies and settings. If that requires an app build, follow the build rule in AGENTS.md. |
+| G2 tests | A focused test can show whether logic or persistence behaves as intended. | Run the smallest relevant test or script. App and simulator tests require a direct user request. |
+| G3 runtime/UI | Running the app can answer an important runtime or visual question. | With a direct user request, use **simslim** to exercise the affected flow. |
 
-G0 is two commands. Both must print no errors:
+For G0, run `git diff --check`. If the checkpoint changes Swift files and SwiftLint is available, lint the added or modified Swift files. SwiftLint's custom rules in `.swiftlint.yml` enforce the layer rules in AGENTS.md.
 
-```bash
-git diff --check
-swiftlint lint --quiet $(git diff --name-only --diff-filter=AM "$(git merge-base HEAD origin/dev)" -- '*.swift')
-```
+A new screen, navigation change, or background/foreground issue may warrant a simulator check. A small visual fix, such as a clipped button at large text sizes, can warrant one too. Routine copy and colour edits generally need G0 alone.
 
-SwiftLint's custom rules in `.swiftlint.yml` already enforce the layer rules in AGENTS.md.
-
-Build and test gates are allowed by the build rule in AGENTS.md. Run them at gates, never after each edit. Use `--style minimal` and read only the errors, to save context.
-
-**A substantial UI change** is:
-- a new screen or sheet;
-- a layout change a user would notice on an existing screen;
-- a navigation or tab change;
-- a new animation or gesture.
-
-Copy edits, colour constants and accessibility labels are not substantial. They stop at G1.
+Follow the build rule in AGENTS.md at every checkpoint. When a check needs a direct request or a missing toolchain, record it as INCONCLUSIVE, state the remaining question and exact command or steps, and continue work that does not depend on its result.
 
 ## 3. Verdicts
 
@@ -64,15 +51,15 @@ On NOT VERIFIED, fix and rerun the same gate. After **two** failures on one gate
 3. Test the premise directly, following **attack-the-premise** in **principles**.
 4. If that does not settle it, stop and report the gate, both failures and the premise to the user.
 
-Never weaken a pass condition or skip a gate to get through it. If the gate itself is wrong, fix the gate as its own change and say so.
+Keep the pass condition when a gate is inconclusive. If the gate itself is wrong, fix the gate as its own change and say so.
 
 ## 4. Review UI evidence (G3 only)
 
 The main agent drives the simulator and checks the evidence. When the user requests an independent review, follow **Delegation** in AGENTS.md and choose a read-only reviewer that can inspect the images and snapshots.
 
-1. Before building, write 3 to 6 acceptance checks a screenshot can prove. For example: "The Start button is visible without scrolling on iPhone 17", or "The session row shows the subject code".
-2. Run the **simslim** skill: launch, drive the flow, and save before and after screenshots plus the `snapshot-ui` output for each check.
-3. For each check, open the screenshot and snapshot and record PASS, FAIL or CANNOT TELL with one sentence of evidence. For an independent review, give the reviewer the same checklist and the paths to the evidence.
+1. Before building, write the acceptance checks that the run needs to prove. For example: "The Start button is visible without scrolling on iPhone 17", or "The session row shows the subject code".
+2. Run the **simslim** skill: launch the app, drive the flow, and collect evidence that answers each check. For visual checks, save screenshots and `snapshot-ui` output.
+3. For each check, inspect the evidence and record PASS, FAIL or CANNOT TELL with one sentence of evidence. For an independent review, give the reviewer the same checklist and the paths to the evidence.
 
 4. Any FAIL makes the verdict NOT VERIFIED. CANNOT TELL makes it INCONCLUSIVE. Recapture the missing evidence once, then report.
 5. Include the checklist results and evidence paths in the checkpoint report. Say who inspected the evidence.
