@@ -27,14 +27,14 @@ Use the cheapest gate that can fail for the reason you care about. Higher gates 
 |---|---|---|
 | G0 static | Every checkpoint | Check the diff and lint changed Swift files where SwiftLint is available. |
 | G1 compile | A particular signature, SDK API or isolation change needs compiler evidence. | Type-check the affected files with the required dependencies and settings. If that requires an app build, follow the build rule in AGENTS.md. |
-| G2 tests | A focused test can show whether logic or persistence behaves as intended. | Run the smallest relevant test or script. App and simulator tests require a direct user request. |
-| G3 runtime/UI | Running the app can answer an important runtime or visual question. | With a direct user request, use **simslim** to exercise the affected flow. |
+| G2 tests | A focused test can show whether logic or persistence behaves as intended. | Run the smallest relevant test or script. Follow the build rule in AGENTS.md for app and simulator tests. |
+| G3 runtime/UI | Running the app can answer an important runtime or visual question. | When the build rule in AGENTS.md permits it, use **simslim** to exercise the affected flow. |
 
 For G0, run `git diff --check`. If the checkpoint changes Swift files and SwiftLint is available, lint the added or modified Swift files. SwiftLint's custom rules in `.swiftlint.yml` enforce the layer rules in AGENTS.md.
 
 A new screen, navigation change, or background/foreground issue may warrant a simulator check. A small visual fix, such as a clipped button at large text sizes, can warrant one too. Routine copy and colour edits generally need G0 alone.
 
-Follow the build rule in AGENTS.md at every checkpoint. When a check needs a direct request or a missing toolchain, record it as INCONCLUSIVE, state the remaining question and exact command or steps, and continue work that does not depend on its result.
+Follow the build rule in AGENTS.md at every checkpoint. When a check needs user permission or the required toolchain is unavailable, record it as INCONCLUSIVE, state the remaining question and exact command or steps, and continue work that does not depend on its result.
 
 ## 3. Verdicts
 

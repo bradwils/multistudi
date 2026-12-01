@@ -9,12 +9,13 @@ This file provides guidance to agents (Claude Code / Codex) when working with co
 **Build rule.** Choose the smallest check that answers a specific question about the change.
 
 - **Targeted compiler checks** are allowed when the required compiler and SDK are available. Type-check changed files when the relevant imports, dependencies and compiler settings can be reproduced without building the app. Good reasons include a changed Swift signature, an actor-isolation issue or a new SDK API. Use review or static checks for docs, copy and simple colour edits.
-- **App builds and simulator use** require a direct user request. This includes compile-only builds targeting the simulator, tests that build the app or use a simulator, device builds or runs, and explicitly starting a CI build. Suggest a simulator check when it can answer an important runtime or visual question, such as whether a new navigation flow works or a clipped button is visible at large text sizes. If a targeted check needs an app build to be meaningful, explain the gap and ask before building.
+- **Simulator checks** are included in large-scale app work, such as a multi-screen feature, a navigation overhaul or a substantial persistence or lifecycle change. Run the focused simulator build, test or interactive check when it answers a specific question about that work. On smaller tasks, a simulator build or run requires a direct user request, including a compile-only simulator build or a test that uses the simulator. Suggest one when it would answer an important question, such as whether a clipped button is visible at large text sizes.
+- **Other app builds, device runs and explicitly starting a CI build** require a direct user request.
 - **Reporting.** Before an Xcode check, state what it will verify, whether it boots a simulator, and the expected elapsed time if known. Afterward, report the result, elapsed time and any remaining gap. If permission or tooling is missing, including on Linux for iOS checks, continue with available checks. Report the outstanding check as unverified and give the exact command or reproduction steps. Follow tighter session instructions when given.
 
-**Run on a simulator (when the user asks):** use `simslim` for interactive app verification. It slims the simulator's background daemons and drives the app with `xcodebuildmcp`. Do not use the desktop simulator panel for verification.
+**Run on a simulator (see the build rule):** use `simslim` for interactive app verification. It slims the simulator's background daemons and drives the app with `xcodebuildmcp`. Do not use the desktop simulator panel for verification.
 
-**Build for the simulator (when the user asks):**
+**Build for the simulator (see the build rule):**
 ```bash
 xcodebuild build -project studyApp.xcodeproj -scheme studyApp -destination 'generic/platform=iOS Simulator'
 ```
@@ -39,7 +40,7 @@ xcrun devicectl device process launch --device $UDID --console $BUNDLE_ID
 ```
 
 
-**Run app tests (when the user asks):**
+**Run app tests (see the build rule):**
 ```bash
 xcodebuild test -project studyApp.xcodeproj -scheme studyApp
 ```
