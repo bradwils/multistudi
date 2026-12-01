@@ -1,12 +1,10 @@
 //  DebugTagListView.swift
 //  studyApp
 //
-//  DEV ONLY — see CLAUDE.md "Developer-Only Views". Create, recolor and delete
-//  global Tags.
-
 import SwiftUI
 import SwiftData
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugTagListView: View {
     @Query(sort: \Tag.key) private var tags: [Tag]
     @Environment(\.modelContext) private var modelContext

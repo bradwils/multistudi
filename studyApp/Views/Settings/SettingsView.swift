@@ -79,14 +79,7 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             #if DEBUG
             .toolbar {
-                // DEV ONLY — see CLAUDE.md "Developer-Only Views"
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink {
-                        DebugDataView()
-                    } label: {
-                        Image(systemName: "ladybug")
-                    }
-                }
+                debugDataToolbar
             }
             #endif
         }
@@ -97,6 +90,17 @@ struct SettingsView: View {
     }
 
     #if DEBUG
+    /// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
+    private var debugDataToolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            NavigationLink {
+                DebugDataView()
+            } label: {
+                Image(systemName: "ladybug")
+            }
+        }
+    }
+
     func insertFakeSession() {
         let startedAt = Date().addingTimeInterval(-3600)
         let session = StudySession(
