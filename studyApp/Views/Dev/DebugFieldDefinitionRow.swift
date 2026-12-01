@@ -1,7 +1,6 @@
-//  DEV ONLY — see CLAUDE.md "Developer-Only Views".
-
 import SwiftUI
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugFieldDefinitionRow: View {
     @Bindable var definition: FieldDefinition
 

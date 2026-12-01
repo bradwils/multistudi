@@ -1,13 +1,10 @@
 //  DebugFieldDefinitionListView.swift
 //  studyApp
 //
-//  DEV ONLY — see CLAUDE.md "Developer-Only Views". Lists every field with an
-//  enable toggle: the built-in item properties, then the custom FieldDefinitions
-//  (create, edit via swipe, reorder, delete). Deleting one cascades to its FieldValues.
-
 import SwiftUI
 import SwiftData
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugFieldDefinitionListView: View {
     @Query(sort: \FieldDefinition.order) private var definitions: [FieldDefinition]
     @Environment(\.modelContext) private var modelContext
@@ -63,6 +60,7 @@ struct DebugFieldDefinitionListView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 private struct DebugFieldDefinitionForm: View {
     @Bindable var vm: FieldDefinitionFormVM
     let nextOrder: Int

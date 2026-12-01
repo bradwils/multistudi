@@ -1,13 +1,10 @@
 //  DebugDataView.swift
 //  studyApp
 //
-//  DEV ONLY — see CLAUDE.md "Developer-Only Views". Root of the SwiftData
-//  debug tools: live counts for every registered model, drilling into
-//  DebugModelListView for inspection/deletion of individual records.
-
 import SwiftUI
 import SwiftData
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugDataView: View {
     @Query private var subjects: [Subject]
     @Query private var sessions: [StudySession]
