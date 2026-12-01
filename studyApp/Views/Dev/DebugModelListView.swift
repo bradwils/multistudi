@@ -1,12 +1,10 @@
 //  DebugModelListView.swift
 //  studyApp
 //
-//  DEV ONLY — see CLAUDE.md "Developer-Only Views". Generic entry list for a
-//  single SwiftData model: view every record, delete one, or delete all.
-
 import SwiftUI
 import SwiftData
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugModelListView<Model: PersistentModel, RowContent: View, Detail: View>: View {
     let title: String
     private let allowsDeletion: Bool
