@@ -32,7 +32,7 @@ final class StudyTrackingViewModel {
     private var activeSession: StudySession?
     private(set) var focusTarget: FocusTarget?
     private(set) var selectedSubject: Subject?
-    /// Held as a name rather than a ``PlaceOption`` so deleting the option can't leave a stale model here.
+    /// Holds the name so the selection can outlive deletion of the ``StudyLocation``.
     private(set) var selectedPlaceName: String?
     /// Set when a transition's save throws; clear it with ``dismissSaveError()``.
     private(set) var saveErrorMessage: String?
@@ -102,7 +102,7 @@ final class StudyTrackingViewModel {
         selectedSubject = subject
     }
 
-    func selectPlace(_ place: PlaceOption?, context: ModelContext) {
+    func selectPlace(_ place: StudyLocation?, context: ModelContext) {
         let now = now()
         selectedPlaceName = place?.name
         place?.lastUsedAt = now
@@ -118,7 +118,7 @@ final class StudyTrackingViewModel {
 
     func restoreLastPlace(context: ModelContext) {
         guard selectedPlaceName == nil else { return }
-        var descriptor = FetchDescriptor<PlaceOption>(
+        var descriptor = FetchDescriptor<StudyLocation>(
             predicate: #Predicate { $0.lastUsedAt != nil },
             sortBy: [SortDescriptor(\.lastUsedAt, order: .reverse)]
         )

@@ -11,7 +11,7 @@ struct DebugDataView: View {
     @Query private var breaks: [StudyBreak]
     @Query private var sections: [StudySection]
     @Query private var locations: [SessionLocation]
-    @Query private var places: [PlaceOption]
+    @Query private var places: [StudyLocation]
     @Query private var remoteUsers: [RemoteUser]
     @Query private var fieldValues: [FieldValue]
     @Query private var items: [StudyItem]
@@ -94,16 +94,16 @@ struct DebugDataView: View {
                     DebugSessionLocationDetailView(location: $0)
                 }
             }
-            modelLink(title: "Place Options", systemImage: "mappin.circle", count: places.count) {
-                DebugModelListView(title: "Place Options", allowsDeletion: false) { (place: PlaceOption) in
+            modelLink(title: "Study Locations", systemImage: "mappin.circle", count: places.count) {
+                DebugModelListView(title: "Study Locations", allowsDeletion: false) { (place: StudyLocation) in
                     VStack(alignment: .leading, spacing: 4) {
                         Label(DebugRecordValue.text(place.name), systemImage: place.systemImage).font(.headline)
-                        Text("\(place.isBuiltIn ? "Built-in" : "Custom") · \(place.showsInPicker ? "In picker" : "Hidden") · order \(place.sortOrder) · used \(DebugRecordValue.date(place.lastUsedAt))")
+                        Text("\(place.showsInPicker ? "In picker" : "Hidden") · used \(DebugRecordValue.date(place.lastUsedAt))")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                 } detail: {
-                    DebugPlaceOptionDetailView(place: $0)
+                    DebugStudyLocationDetailView(place: $0)
                 }
             }
             modelLink(title: "Remote Users", systemImage: "person.2", count: remoteUsers.count) {

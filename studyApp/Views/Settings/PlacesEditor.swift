@@ -5,7 +5,7 @@ struct PlacesEditor: View {
     @Environment(\.modelContext) private var modelContext
     @State private var vm = PlacesEditorVM()
 
-    @Query(sort: \PlaceOption.sortOrder) private var places: [PlaceOption]
+    @Query(sort: \StudyLocation.createdAt) private var places: [StudyLocation]
 
     var body: some View {
         Form {
@@ -14,7 +14,6 @@ struct PlacesEditor: View {
                     Toggle(isOn: showsInPicker(place)) {
                         Label(place.name, systemImage: place.systemImage)
                     }
-                    .deleteDisabled(place.isBuiltIn)
                     .accessibilityIdentifier("placeRow_\(place.name)")
                 }
                 .onDelete { offsets in
@@ -22,8 +21,6 @@ struct PlacesEditor: View {
                 }
             } header: {
                 Text("Shown in picker")
-            } footer: {
-                Text("Built-in places can be hidden but not deleted.")
             }
 
             Section("Add a place") {
@@ -45,7 +42,7 @@ struct PlacesEditor: View {
         .navigationTitle("Places")
     }
 
-    private func showsInPicker(_ place: PlaceOption) -> Binding<Bool> {
+    private func showsInPicker(_ place: StudyLocation) -> Binding<Bool> {
         Binding(
             get: { place.showsInPicker },
             set: { vm.setShowsInPicker($0, for: place, context: modelContext) }
@@ -57,5 +54,5 @@ struct PlacesEditor: View {
     NavigationStack {
         PlacesEditor()
     }
-    .modelContainer(for: PlaceOption.self, inMemory: true)
+    .modelContainer(for: StudyLocation.self, inMemory: true)
 }

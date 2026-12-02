@@ -9,21 +9,30 @@ final class PlacesEditorVM {
 
     var canAddPlace: Bool { !trimmedName.isEmpty && trimmedName.count <= 32 }
 
-    static func seedBuiltIns(context: ModelContext) {
-        let existing = (try? context.fetch(FetchDescriptor<PlaceOption>())) ?? []
-        let seededKeys = Set(existing.compactMap(\.builtInKey))
-        let missing = BuiltInPlace.allCases.enumerated().filter { !seededKeys.contains($0.element.rawValue) }
-        guard !missing.isEmpty else { return }
+    static func seedStarterLocations(context: ModelContext, defaults: UserDefaults = .standard) {
+        let seedKey = "didSeedStudyLocations"
+        guard !defaults.bool(forKey: seedKey),
+              let locationCount = try? context.fetchCount(FetchDescriptor<StudyLocation>()) else { return }
 
-        for (index, place) in missing {
-            context.insert(PlaceOption(
-                name: place.title,
-                systemImage: place.systemImage,
-                builtInKey: place.rawValue,
-                sortOrder: index
-            ))
+        // The store may have saved before the first-launch flag was written.
+        if locationCount == 0 {
+            let starters = [
+                StudyLocation(name: "Home", systemImage: "house"),
+                StudyLocation(name: "Library", systemImage: "books.vertical"),
+                StudyLocation(name: "Café", systemImage: "cup.and.saucer"),
+                StudyLocation(name: "Campus", systemImage: "building.columns"),
+                StudyLocation(name: "Work", systemImage: "briefcase"),
+                StudyLocation(name: "Transit", systemImage: "tram")
+            ]
+            starters.forEach { context.insert($0) }
+            do {
+                try context.save()
+            } catch {
+                starters.forEach { context.delete($0) }
+                return
+            }
         }
-        try? context.save()
+        defaults.set(true, forKey: seedKey)
     }
 
     /// Returns `false` when the name is invalid or a place with that name already exists.
@@ -31,25 +40,23 @@ final class PlacesEditorVM {
     func addPlace(context: ModelContext) -> Bool {
         guard canAddPlace else { return false }
         let name = trimmedName
-        let existing = (try? context.fetch(FetchDescriptor<PlaceOption>())) ?? []
+        let existing = (try? context.fetch(FetchDescriptor<StudyLocation>())) ?? []
         guard !existing.contains(where: { $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame }) else {
             return false
         }
 
-        let nextOrder = (existing.map(\.sortOrder).max() ?? -1) + 1
-        context.insert(PlaceOption(name: name, sortOrder: nextOrder))
+        context.insert(StudyLocation(name: name))
         try? context.save()
         newPlaceName = ""
         return true
     }
 
-    func setShowsInPicker(_ shows: Bool, for place: PlaceOption, context: ModelContext) {
+    func setShowsInPicker(_ shows: Bool, for place: StudyLocation, context: ModelContext) {
         place.showsInPicker = shows
         try? context.save()
     }
 
-    func removePlace(_ place: PlaceOption, context: ModelContext) {
-        guard !place.isBuiltIn else { return }
+    func removePlace(_ place: StudyLocation, context: ModelContext) {
         context.delete(place)
         try? context.save()
     }

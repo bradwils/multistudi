@@ -48,7 +48,7 @@ struct MainTabView: View {
                 }
             }
         }
-        .task { PlacesEditorVM.seedBuiltIns(context: modelContext) }
+        .task { PlacesEditorVM.seedStarterLocations(context: modelContext) }
 //		.onChange(of: appSession.selectedTab) { oldValue, newValue in
 //			tabViewLogger.log("Moved from \(String(describing: oldValue)) to \(String(describing: newValue))")
 //		}

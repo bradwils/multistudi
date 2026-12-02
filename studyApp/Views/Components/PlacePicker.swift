@@ -6,12 +6,12 @@ struct PlacePicker: View {
 
     @Environment(\.modelContext) private var modelContext
 
-    @Query(filter: #Predicate<PlaceOption> { $0.showsInPicker }, sort: \PlaceOption.sortOrder)
-    private var places: [PlaceOption]
+    @Query(filter: #Predicate<StudyLocation> { $0.showsInPicker }, sort: \StudyLocation.createdAt)
+    private var places: [StudyLocation]
 
     @ScaledMetric(relativeTo: .caption) private var chipVerticalPadding: CGFloat = 8
 
-    private var selectedPlace: PlaceOption? {
+    private var selectedPlace: StudyLocation? {
         places.first { $0.name == vm.selectedPlaceName }
     }
 
