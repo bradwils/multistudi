@@ -73,6 +73,10 @@ struct DebugStudySessionDetailView: View {
             LabeledContent("Total time", value: DebugRecordValue.duration(session.totalDuration))
             LabeledContent("Active time", value: DebugRecordValue.duration(session.totalActiveDuration))
             LabeledContent("Saved break time", value: DebugRecordValue.duration(session.totalBreakDuration))
+            LabeledContent("Saved time zone ID", value: DebugRecordValue.text(session.timeZoneID))
+            if let timeZoneID = session.timeZoneID, !timeZoneID.isEmpty, TimeZone(identifier: timeZoneID) == nil {
+                LabeledContent("Effective time zone", value: "\(session.timeZone().identifier) (fallback)")
+            }
         }
     }
 
