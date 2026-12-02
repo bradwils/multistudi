@@ -13,4 +13,10 @@
 	- Have sub-designs for IB, HSC in the onboarding
 
 
-- have specific pathways, trap them into using it
+- have specific pathways, trap them into using it (preconfigured)
+
+- make starting sessions more intentful:
+	- ask for location
+	- optional goal
+	- private room? button
+	- give more weight, make it feel like a bigger action. same with ending / pausing it.
