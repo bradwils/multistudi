@@ -84,7 +84,8 @@ final class StudySession: Identifiable {
     var subjectName: String?  // preserved if subject is later deleted
 
     var startedAt: Date
-    var timeZoneID: String?          // TimeZone.identifier where the session started
+    /// The `TimeZone.identifier` where the session started; `nil` for sessions saved before it was recorded.
+    var timeZoneID: String?
     var endedAt: Date?
     var lastPausedAt: Date?
 
@@ -98,6 +99,7 @@ final class StudySession: Identifiable {
     @Relationship(deleteRule: .cascade) //delete break --> delete connected SessionLocations
     var location: SessionLocation?
 
+    /// Focus countdowns run during the session; deleted with it.
     @Relationship(deleteRule: .cascade)
     var focusBlocks: [FocusBlock] = []
 

@@ -4,6 +4,16 @@ import os
 
 private let logger = Logger(subsystem: "com.studyApp", category: "places")
 
+/// Form state and editing actions for the user's list of study places.
+///
+/// ## Declaration
+///
+/// ```swift
+/// @Observable final class PlacesEditorVM
+/// ```
+///
+/// Each action saves the passed `ModelContext` right away. Removing a place doesn't
+/// touch past sessions, which keep their own copy of the name.
 @Observable
 final class PlacesEditorVM {
     var newPlaceName: String = ""
@@ -12,6 +22,10 @@ final class PlacesEditorVM {
 
     var canAddPlace: Bool { !trimmedName.isEmpty && trimmedName.count <= 32 }
 
+    /// Inserts the starter places once per install, guarded by a `UserDefaults` flag.
+    ///
+    /// Skips the insert when places already exist, so a store saved before the flag was
+    /// written isn't seeded twice. Removed starters stay removed.
     static func seedStarterLocations(context: ModelContext, defaults: UserDefaults = .standard) {
         let seedKey = "didSeedStudyLocations"
         guard !defaults.bool(forKey: seedKey),
