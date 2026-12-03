@@ -44,6 +44,26 @@ struct SessionSummaryTests {
         #expect(tracking.selectedPlaceName == "Café")
     }
 
+    @Test("The summary's study time leaves out breaks")
+    func studyTimeExcludesBreaks() throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        var current = Date(timeIntervalSinceReferenceDate: 1_000)
+        let tracking = StudyTrackingViewModel(now: { current })
+
+        tracking.startSession(context: context)
+        current += 60
+        tracking.pauseSession(context: context)
+        current += 300
+        tracking.resumeSession(context: context)
+        current += 30
+        tracking.finishSession(context: context)
+
+        let summary = SessionSummaryViewModel(session: try #require(tracking.finishedSession), tracking: tracking)
+        #expect(summary.studyDuration == 90)
+        #expect(summary.endedAt.timeIntervalSince(summary.startedAt) == 390)
+    }
+
     @Test("Cancelling a session offers no summary")
     func cancelledSessionHasNoSummary() throws {
         let container = try makeContainer()
