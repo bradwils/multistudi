@@ -11,7 +11,7 @@ Keep the goal, consequential decisions and verification visible as the work prog
 
 Use the skill selection guidance in AGENTS.md.
 
-- **First message.** Restate the goal and the smallest change that meets it, then proceed. Open the PR `## Why` and the final report with the goal.
+- **First message.** Restate the goal and the smallest change that meets it, then proceed. Open the PR's `## What changed` and the final report with the goal.
 - **Principles.** Read the section that fits before deciding, as below.
 - **Pauses, subagents and replies.** Follow the sections below.
 

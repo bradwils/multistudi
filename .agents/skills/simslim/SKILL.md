@@ -86,7 +86,7 @@ What the first run (iOS 27.0, xcodebuildmcp 2.7.0) showed:
 - **Press the button rather than Return.** Return can be used up accepting the keyboard's predictive suggestion instead of submitting.
 - **Run one `ui-automation` call at a time.** A call queued behind a slow one can time out after 30 s and then run later. If a call hangs for more than a minute, run `pkill -f "axe describe-ui --udid $UDID"` and retry. macOS has no `timeout` command, so do not wrap calls in it.
  
-The feature files in `features/` give the route and the proof for each feature.
+Find a feature's route by reading its views for the tab, button labels and accessibility identifiers, then confirm them in a fresh `snapshot-ui`.
 
 ## Evidence
 
@@ -101,7 +101,7 @@ xcodebuildmcp ui-automation snapshot-ui --simulator-id "$UDID" --output json > .
 `simctl io` writes the screenshot straight to the evidence folder. `xcodebuildmcp simulator screenshot` also works, but it returns a compressed JPEG in a temporary folder that has to be copied over.
 
 - Capture before and after for every step a check depends on.
-- Drive the real user path. Do not use debug-only setters to reach a state, unless the feature file says the Debug tab is the route.
+- Drive the real user path. Do not use debug-only setters to reach a state, unless the feature only exists in Debug Data.
 - For persistence, prove it survives a restart: stop the app, launch it again, and show the data is still there.
   ```bash
   xcodebuildmcp simulator stop --simulator-id "$UDID" --bundle-id personal.studyBud
@@ -122,7 +122,7 @@ xcodebuildmcp ui-automation snapshot-ui --simulator-id "$UDID" --output json > .
 
 When a drive fails because this file is wrong, fix this file in the same change. The cause may be a renamed identifier, a new tab, or a changed route. Once a release, or when asked to "audit simslim":
 
-1. Drive every feature in `features/` once, one after another.
+1. Drive the main flow of each tab once, one after another.
 2. Fix any drift you find.
 3. Report each feature as `verified`, `fixed` or `unreachable`, giving the prerequisite for any that are unreachable.
 

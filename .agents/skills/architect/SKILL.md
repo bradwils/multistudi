@@ -15,6 +15,6 @@ Pick the shape where each piece of state has one owner, each task has one way to
 
 If you keep adding workarounds while implementing, stop and redesign rather than patch.
 
-Write the chosen sketch as Swift signatures with empty bodies in your reply, or in the PR's `## Why` for large work. Then implement against it. If the implementation forces a change to the sketch, say so.
+Write the chosen sketch as Swift signatures with empty bodies in your reply, or in the PR's `## Technical Changes` for large work. Then implement against it. If the implementation forces a change to the sketch, say so.
 
 Adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT).
