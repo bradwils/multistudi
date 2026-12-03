@@ -31,6 +31,17 @@ The **principles** skill holds the principles. Read a section in full before you
 - **experience-first** applies to product, UX and scope tradeoffs.
 - **encode-lessons** applies when a safeguard in this PR could prevent a recurring mistake.
 
+## Verification
+
+Before you report done, run at least one check that executes the change and give its verdict: VERIFIED, NOT VERIFIED or INCONCLUSIVE, as **gated-loop** defines them. Reading the code back is not a check. When the build rule in AGENTS.md needs the user's request for a check, ask for it before reporting done.
+
+Choose the check by the kind of change:
+
+- **Logic, persistence and chores.** Write or update a focused Swift Testing test, run it, and read the result. For a bug, see the test fail first (**tdd**).
+- **Runtime behaviour.** Run the flow and read the app's logs for the lines that prove it happened, and for errors: `xcrun simctl spawn booted log show --last 5m --predicate 'subsystem == "com.studyApp"'`.
+- **UI.** Use **gated-loop** with a G3 **simslim** check and saved screenshots.
+- **Docs, copy and colours.** G0 static checks are enough.
+
 ## Autonomy
 
 **Proceed without asking** on reversible work inside the repo.
