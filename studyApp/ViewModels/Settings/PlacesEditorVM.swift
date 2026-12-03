@@ -1,5 +1,8 @@
 import Foundation
 import SwiftData
+import os
+
+private let logger = Logger(subsystem: "com.studyApp", category: "places")
 
 @Observable
 final class PlacesEditorVM {
@@ -27,6 +30,7 @@ final class PlacesEditorVM {
             starters.forEach { context.insert($0) }
             do {
                 try context.save()
+                logger.info("Seeded \(starters.count, privacy: .public) starter places")
             } catch {
                 starters.forEach { context.delete($0) }
                 return
@@ -46,6 +50,7 @@ final class PlacesEditorVM {
         }
 
         context.insert(StudyLocation(name: name))
+        logger.info("Place added: \(name)")
         try? context.save()
         newPlaceName = ""
         return true
@@ -57,6 +62,7 @@ final class PlacesEditorVM {
     }
 
     func removePlace(_ place: StudyLocation, context: ModelContext) {
+        logger.info("Place removed: \(place.name)")
         context.delete(place)
         try? context.save()
     }

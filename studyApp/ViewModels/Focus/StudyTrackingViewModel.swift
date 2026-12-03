@@ -34,8 +34,11 @@ final class StudyTrackingViewModel {
     private(set) var selectedSubject: Subject?
     /// Holds the name so the selection can outlive deletion of the ``StudyLocation``.
     private(set) var selectedPlaceName: String?
+    // Separates a deliberate "No place" from nothing chosen yet, so a restore can't undo it.
+    private var hasChosenPlace = false
     /// The session ``finishSession(context:)`` just ended, until its summary is dismissed.
-    var finishedSession: StudySession?
+    var finishedSession: StudySession? {
+    }
     /// Set when a transition's save throws; clear it with ``dismissSaveError()``.
     private(set) var saveErrorMessage: String?
 
@@ -108,6 +111,7 @@ final class StudyTrackingViewModel {
     func selectPlace(_ place: StudyLocation?, for finished: StudySession? = nil, context: ModelContext) {
         let now = now()
         selectedPlaceName = place?.name
+        hasChosenPlace = true
         place?.lastUsedAt = now
 
         if let session = finished ?? activeSession {
@@ -115,18 +119,22 @@ final class StudyTrackingViewModel {
                 context.delete(location)
             }
             session.location = place.map { SessionLocation(locationLabel: $0.name) }
+            logger.info("SessionLocation \(place == nil ? "cleared" : "set", privacy: .public) on session \(session.id, privacy: .public): \(place?.name ?? "none")")
+        } else {
+            logger.info("Place selected for the next session: \(place?.name ?? "none")")
         }
         save(context)
     }
 
     func restoreLastPlace(context: ModelContext) {
-        guard selectedPlaceName == nil else { return }
+        guard !hasChosenPlace else { return }
         var descriptor = FetchDescriptor<StudyLocation>(
             predicate: #Predicate { $0.lastUsedAt != nil },
             sortBy: [SortDescriptor(\.lastUsedAt, order: .reverse)]
         )
         descriptor.fetchLimit = 1
         selectedPlaceName = (try? context.fetch(descriptor))?.first?.name
+        logger.info("Restored last place: \(self.selectedPlaceName ?? "none")")
     }
 
     func startSession(context: ModelContext) {
@@ -181,6 +189,7 @@ final class StudyTrackingViewModel {
         session.totalBreakDuration = (session.breaks ?? []).reduce(0) { $0 + $1.duration }
         clearActiveState()
         finishedSession = session
+        logger.info("Session \(session.id, privacy: .public) finished, showing summary")
         save(context)
     }
 
@@ -202,6 +211,7 @@ final class StudyTrackingViewModel {
 
         session.focusBlocks.append(FocusBlock(startedAt: now, targetDuration: duration))
         focusTarget = target
+        logger.info("Focus block started, target \(duration, privacy: .public)s")
         save(context)
         return true
     }
@@ -213,6 +223,7 @@ final class StudyTrackingViewModel {
 
         closeOpenFocusBlock(of: session, at: now)
         focusTarget = nil
+        logger.info("Focus block reset")
         save(context)
     }
 
