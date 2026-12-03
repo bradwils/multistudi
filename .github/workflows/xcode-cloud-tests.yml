@@ -1,0 +1,47 @@
+name: Xcode Cloud PR tests
+
+# Starts the Xcode Cloud test-only workflow for ready-for-review PRs into dev.
+# Xcode Cloud's own PR start condition can't tell draft PRs from ready ones, so
+# GitHub decides when to run and Xcode Cloud only runs the tests.
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+    branches: [dev]
+    paths:
+      - '**/*.swift'
+      - 'studyApp.xcodeproj/**'
+      - 'studyApp.xctestplan'
+      - 'ci_scripts/**'
+      - '.github/scripts/start_xcode_cloud_build.py'
+      - '.github/workflows/xcode-cloud-tests.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xcode-cloud-tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  trigger:
+    # Fork PRs never get secrets.
+    if: >-
+      !github.event.pull_request.draft
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start Xcode Cloud tests
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          BUNDLE_ID: personal.studyBud
+          WORKFLOW_NAME: ${{ vars.XCODE_CLOUD_TEST_WORKFLOW || 'PR Tests' }}
+        run: |
+          pip install --quiet pyjwt cryptography
+          python3 .github/scripts/start_xcode_cloud_build.py
