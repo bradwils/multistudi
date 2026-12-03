@@ -37,8 +37,7 @@ final class StudyTrackingViewModel {
     // Separates a deliberate "No place" from nothing chosen yet, so a restore can't undo it.
     private var hasChosenPlace = false
     /// The session ``finishSession(context:)`` just ended, until its summary is dismissed.
-    var finishedSession: StudySession? {
-    }
+    var finishedSession: StudySession?
     /// Set when a transition's save throws; clear it with ``dismissSaveError()``.
     private(set) var saveErrorMessage: String?
 
