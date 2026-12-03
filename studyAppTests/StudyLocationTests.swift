@@ -118,4 +118,19 @@ struct StudyLocationTests {
         let history = try #require(try makeContext(container).fetch(FetchDescriptor<StudySession>()).first)
         #expect(history.location?.locationLabel == "Café")
     }
+
+    @Test("Choosing no place is not undone by restoring the last place")
+    func noPlaceSurvivesRestore() throws {
+        let container = try makeContainer()
+        let context = makeContext(container)
+        let library = StudyLocation(name: "Library")
+        context.insert(library)
+        let vm = StudyTrackingViewModel()
+
+        vm.selectPlace(library, context: context)
+        vm.selectPlace(nil, context: context)
+        vm.restoreLastPlace(context: context)
+
+        #expect(vm.selectedPlaceName == nil)
+    }
 }
