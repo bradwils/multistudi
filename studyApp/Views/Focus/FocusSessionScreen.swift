@@ -26,7 +26,7 @@ struct FocusSessionScreen: View {
             }
             .sheet(item: $vm.finishedSession) { session in
                 SessionSummarySheet(session: session, tracking: vm)
-					.presentationDetents([.fraction(0.4)])
+					.presentationDetents([.fraction(0.4), .large])
             }
     }
 
