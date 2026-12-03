@@ -41,7 +41,7 @@ struct FocusSessionScreen: View {
 #Preview {
     // swiftlint:disable:next force_try
     let container = try! ModelContainer(
-        for: Subject.self, StudySession.self, StudyBreak.self, StudySection.self, SessionLocation.self,
+        for: Schema(AppSchema.models),
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
     let vm = StudyTrackingViewModel()
