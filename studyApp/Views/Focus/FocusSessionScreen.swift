@@ -16,11 +16,17 @@ struct FocusSessionScreen: View {
     @State private var screenState = FocusScreenState()
 
     var body: some View {
+        @Bindable var vm = vm
+
         FocusPagerScaffold(screen: FocusSessionContent(vm: vm), screenState: screenState)
             .alert("Couldn't Save", isPresented: isShowingSaveError) {
                 Button("OK") { vm.dismissSaveError() }
             } message: {
                 Text(vm.saveErrorMessage ?? "")
+            }
+            .sheet(item: $vm.finishedSession) { session in
+                SessionSummarySheet(session: session, tracking: vm)
+					.presentationDetents([.fraction(0.4)])
             }
     }
 

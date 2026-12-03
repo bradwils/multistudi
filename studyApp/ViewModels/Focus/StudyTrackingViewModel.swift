@@ -34,6 +34,8 @@ final class StudyTrackingViewModel {
     private(set) var selectedSubject: Subject?
     /// Holds the name so the selection can outlive deletion of the ``StudyLocation``.
     private(set) var selectedPlaceName: String?
+    /// The session ``finishSession(context:)`` just ended, until its summary is dismissed.
+    var finishedSession: StudySession?
     /// Set when a transition's save throws; clear it with ``dismissSaveError()``.
     private(set) var saveErrorMessage: String?
 
@@ -102,12 +104,13 @@ final class StudyTrackingViewModel {
         selectedSubject = subject
     }
 
-    func selectPlace(_ place: StudyLocation?, context: ModelContext) {
+    /// Applies to `finished` when given, otherwise to the active session if there is one.
+    func selectPlace(_ place: StudyLocation?, for finished: StudySession? = nil, context: ModelContext) {
         let now = now()
         selectedPlaceName = place?.name
         place?.lastUsedAt = now
 
-        if let session = activeSession {
+        if let session = finished ?? activeSession {
             if let location = session.location {
                 context.delete(location)
             }
@@ -177,6 +180,7 @@ final class StudyTrackingViewModel {
         session.endedAt = now
         session.totalBreakDuration = (session.breaks ?? []).reduce(0) { $0 + $1.duration }
         clearActiveState()
+        finishedSession = session
         save(context)
     }
 
