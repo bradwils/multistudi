@@ -85,19 +85,7 @@ What the first run (iOS 27.0, xcodebuildmcp 2.7.0) showed:
 - **Fall back to HID key codes for text.** `key-sequence` sends USB HID usage codes and needs no snapshot: `a`=4 to `z`=29, `1`–`9`=30–38, `0`=39, Return=40, Space=44. The field's own autocapitalisation applies.
 - **Press the button rather than Return.** Return can be used up accepting the keyboard's predictive suggestion instead of submitting.
 - **Run one `ui-automation` call at a time.** A call queued behind a slow one can time out after 30 s and then run later. If a call hangs for more than a minute, run `pkill -f "axe describe-ui --udid $UDID"` and retry. macOS has no `timeout` command, so do not wrap calls in it.
-
-Stable handles in the app:
-
-| Handle | Where |
-|---|---|
-| Tab labels `Focus`, `Debug`, `Social`, `Groups`, `Sessions`. In a snapshot, a tab's id is its SF Symbol name, and its value is `1` when selected. | `App/MainTabView.swift` |
-| `startPauseButton`, `endSessionButton` | `Views/Focus/Components/SessionControls.swift` |
-| `editSubjectsButton` | `Views/Settings/SettingsView.swift` |
-| `subjectNameField`, `subjectCodeField`, `addSubjectButton`, `subjectRow_<CODE>` | `Views/Settings/SubjectsEditor.swift` |
-| Navigation titles `Settings`, `Social`, `Groups`, `Sessions` | Each tab's root view |
-
-When a flow needs a control with no stable handle, add an `.accessibilityIdentifier` in the same change and add it to this table.
-
+ 
 The feature files in `features/` give the route and the proof for each feature.
 
 ## Evidence
