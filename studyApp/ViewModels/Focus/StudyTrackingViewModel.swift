@@ -32,15 +32,25 @@ final class StudyTrackingViewModel {
     private var activeSession: StudySession?
     private(set) var focusTarget: FocusTarget?
     private(set) var selectedSubject: Subject?
+    /// Holds the name so the selection can outlive deletion of the ``StudyLocation``.
+    private(set) var selectedPlaceName: String?
+    // Separates a deliberate "No place" from nothing chosen yet, so a restore can't undo it.
+    private var hasChosenPlace = false
+    /// The session ``finishSession(context:)`` just ended, until its summary is dismissed.
+    var finishedSession: StudySession?
     /// Set when a transition's save throws; clear it with ``dismissSaveError()``.
     private(set) var saveErrorMessage: String?
 
     private var timing: SessionTiming?
     private let now: () -> Date
+    private let timeZone: () -> TimeZone
     private let logger = Logger(subsystem: "com.studyApp", category: "studyTracking")
 
-    init(now: @escaping () -> Date = Date.init) {
+    init(now: @escaping () -> Date = Date.init, timeZone: @escaping () -> TimeZone = { .current }) {
         self.now = now
+        self.timeZone = timeZone
+		logger.info("Timezone grabbed as \(timeZone().identifier)")
+		
     }
 
     // MARK: - Facts
@@ -100,6 +110,36 @@ final class StudyTrackingViewModel {
         selectedSubject = subject
     }
 
+    /// Applies to `finished` when given, otherwise to the active session if there is one.
+    func selectPlace(_ place: StudyLocation?, for finished: StudySession? = nil, context: ModelContext) {
+        let now = now()
+        selectedPlaceName = place?.name
+        hasChosenPlace = true
+        place?.lastUsedAt = now
+
+        if let session = finished ?? activeSession {
+            if let location = session.location {
+                context.delete(location)
+            }
+            session.location = place.map { SessionLocation(locationLabel: $0.name) }
+            logger.info("SessionLocation \(place == nil ? "cleared" : "set", privacy: .public) on session \(session.id, privacy: .public): \(place?.name ?? "none")")
+        } else {
+            logger.info("Place selected for the next session: \(place?.name ?? "none")")
+        }
+        save(context)
+    }
+
+    func restoreLastPlace(context: ModelContext) {
+        guard !hasChosenPlace else { return }
+        var descriptor = FetchDescriptor<StudyLocation>(
+            predicate: #Predicate { $0.lastUsedAt != nil },
+            sortBy: [SortDescriptor(\.lastUsedAt, order: .reverse)]
+        )
+        descriptor.fetchLimit = 1
+        selectedPlaceName = (try? context.fetch(descriptor))?.first?.name
+        logger.info("Restored last place: \(self.selectedPlaceName ?? "none")")
+    }
+
     func startSession(context: ModelContext) {
         let now = now()
         guard phase == .idle else { return }
@@ -108,8 +148,10 @@ final class StudyTrackingViewModel {
             subject: selectedSubject,
             subjectName: selectedSubject?.name,
             startedAt: now,
+            timeZoneID: timeZone().identifier,
             breaks: [],
-            sections: [StudySection(startedAt: now)]
+            sections: [StudySection(startedAt: now)],
+            location: selectedPlaceName.map { SessionLocation(locationLabel: $0) }
         )
         context.insert(session)
         activeSession = session
@@ -145,10 +187,13 @@ final class StudyTrackingViewModel {
 
         closeOpenSection(of: session, at: now)
         closeOpenBreak(of: session, at: now)
+        closeOpenFocusBlock(of: session, at: now)
         session.lastPausedAt = nil
         session.endedAt = now
         session.totalBreakDuration = (session.breaks ?? []).reduce(0) { $0 + $1.duration }
         clearActiveState()
+        finishedSession = session
+        logger.info("Session \(session.id, privacy: .public) finished, showing summary")
         save(context)
     }
 
@@ -162,19 +207,28 @@ final class StudyTrackingViewModel {
 
     /// Starts a focus target during active study when no target is set and the duration is valid.
     @discardableResult
-    func startFocusTarget(duration: TimeInterval) -> Bool {
+    func startFocusTarget(duration: TimeInterval, context: ModelContext) -> Bool {
         let now = now()
-        guard let timing, timing.isRunning, focusTarget == nil,
+        guard let session = activeSession, let timing, timing.isRunning, focusTarget == nil,
               let target = FocusTarget(duration: duration, activeElapsedAtStart: timing.activeElapsed(at: now))
         else { return false }
 
+        session.focusBlocks.append(FocusBlock(startedAt: now, targetDuration: duration))
         focusTarget = target
+        logger.info("Focus block started, target \(duration, privacy: .public)s")
+        save(context)
         return true
     }
 
     /// Clears the countdown while preserving the study session and its elapsed time.
-    func resetFocusTarget() {
+    func resetFocusTarget(context: ModelContext) {
+        let now = now()
+        guard let session = activeSession, focusTarget != nil else { return }
+
+        closeOpenFocusBlock(of: session, at: now)
         focusTarget = nil
+        logger.info("Focus block reset")
+        save(context)
     }
 
     func addInterruption() {
@@ -199,6 +253,10 @@ final class StudyTrackingViewModel {
 
     private func closeOpenBreak(of session: StudySession, at date: Date) {
         session.breaks?.last(where: { $0.endedAt == nil })?.endedAt = date
+    }
+
+    private func closeOpenFocusBlock(of session: StudySession, at date: Date) {
+        session.focusBlocks.last(where: { $0.endedAt == nil })?.endedAt = date
     }
 
     private func save(_ context: ModelContext) {

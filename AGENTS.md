@@ -1,17 +1,26 @@
-This file provides guidance to Agents (Claude Code / Codex) when working with code in this repository.
+# AGENTS.md
+
+This file provides guidance to agents (Claude Code / Codex) when working with code in this repository. It is the single source: `CLAUDE.md` is a symlink to it.
+
 ---
 
 ## Quick Start
 
-Do not build or compile this Xcode app unless the user directly asks for a build.
-Verify app edits by reading the code and mention when a build has not been run.
+**Build rule.** Choose the smallest check that answers a specific question about the change.
 
-**Build Simulator (only when directly requested):**
+- **Targeted compiler checks** are allowed when the required compiler and SDK are available. Type-check changed files when the relevant imports, dependencies and compiler settings can be reproduced without building the app. Good reasons include a changed Swift signature, an actor-isolation issue or a new SDK API. Use review or static checks for docs, copy and simple colour edits.
+- **Simulator checks** are included in large-scale app work, such as a multi-screen feature, a navigation overhaul or a substantial persistence or lifecycle change. Run the focused simulator build, test or interactive check when it answers a specific question about that work. On smaller tasks, a simulator build or run requires a direct user request, including a compile-only simulator build or a test that uses the simulator. Suggest one when it would answer an important question, such as whether a clipped button is visible at large text sizes.
+- **Other app builds, device runs and explicitly starting a CI build** require a direct user request.
+- **Reporting.** Before an Xcode check, state what it will verify, whether it boots a simulator, and the expected elapsed time if known. Afterward, report the result, elapsed time and any remaining gap. If permission or tooling is missing, including on Linux for iOS checks, continue with available checks. Report the outstanding check as unverified and give the exact command or reproduction steps. Follow tighter session instructions when given.
+
+**Run on a simulator (see the build rule):** use `simslim` for interactive app verification. It slims the simulator's background daemons and drives the app with `xcodebuildmcp`. Do not use the desktop simulator panel for verification.
+
+**Build for the simulator (see the build rule):**
 ```bash
-xcodebuild build -project studyApp.xcodeproj -scheme studyApp -destination generic/platform=iOS
+xcodebuild build -project studyApp.xcodeproj -scheme studyApp -destination 'generic/platform=iOS Simulator'
 ```
 
-**Build on-device:**
+**Build on-device (when the user asks):**
 Find the phone and copy its identifier (phone must be unlocked, plugged in or on same Wi-Fi, and trusted)
 ```bash
 xcrun devicectl list devices
@@ -31,11 +40,13 @@ xcrun devicectl device process launch --device $UDID --console $BUNDLE_ID
 ```
 
 
-**Run tests:**
+**Run app tests (see the build rule):**
 ```bash
 xcodebuild test -project studyApp.xcodeproj -scheme studyApp
 ```
 *later,we'll update this to only include core tests. UI tests are effectivley useless, except for specific flows.*
+
+**UI tests.** Never write or edit UI tests (`studyAppUITests/`) unless the user explicitly asks. They are reserved for end-to-end testing later in the dev cycle. Cover logic with Swift Testing unit tests in `studyAppTests/`, and use `simslim` for authorized interactive UI checks.
 ---
 
 ## Architecture Overview
@@ -129,7 +140,9 @@ var sessions: [StudySession]
 
 **Developer-Only Views:**
 - Views that exist purely for debugging/inspecting app state (not part of any real user flow) live under `Views/Dev/`
-- If a dev-only affordance is added inline to a real screen instead (e.g. a button on `SettingsView`), mark it clearly with a `// DEV ONLY` comment at the point it's wired in
+- Mark every dev-only type, and every dev-only control placed inline in a real screen (e.g. a button on `SettingsView`), with a DocC callout instead of a `// DEV ONLY` line comment:
+  `/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.`
+  For an inline control, put it on the `private var` or `private struct` that builds it.
 - Example: `Views/Dev/DebugDataView.swift` / `DebugModelListView.swift` — lists every registered SwiftData model with live counts, and lets you inspect or delete individual/all records. Linked from a toolbar button on `SettingsView`.
 - Focus Design Lab: `Views/Dev/DesignLab/` holds cosmetic study/focus screen experiments, opened from the first row of `DebugDataView` (`FocusLabListView`). Each design is a case in `FocusLabDesign` and a folder under `Designs/`; they run on the mock `FocusLabSession` (`ViewModels/Dev/`), never on SwiftData. Every focus screen, real or lab, conforms to `FocusPagerScreen` (`Views/Focus/Pager/`, not dev-only) and is rendered by `FocusPagerScaffold`: the real screen through `FocusSessionContent`, each design through `FocusLabScreen` (`Kit/`), a thin refinement that answers `phase` and `sessionID` from the mock `session`. A screen supplies only its backdrop, timer face, optional overlay, and `header(for:_:)` / `content(for:_:)` switching over `FocusPage`. The scaffold owns the real screen's structure: `FocusPager` over a caller-owned `FocusScreenState` (pages from `FocusPagePolicy.availablePages(for: phase)`, lock, unlock on `sessionID` change), the pinned timer, and a `FocusPageScaffold` per page with the header band and timer gap (the real screen's `FocusPagerLayout` sizing, overridable via `slots(standard:)`) in a `FocusPagerLayout.maxContentWidth` centred column. Designs stay in the lab; to promote one, conform it to `FocusPagerScreen` against `StudyTrackingViewModel` in place of `FocusSessionContent`. Shared clock and helpers also live in `Kit/`. Every design folder has the same layout, described in its `README.md`: `<Name>Design.swift` (the conformance only), `<Name>Backdrop.swift`, `<Name>TrackingPage.swift` and `<Name>FocusPage.swift` (each holding that page's header and body views), `<Name>Kit.swift` (palette, fonts, layout constants, small shared views), plus any design-specific drawing or maths file.
 
@@ -180,7 +193,7 @@ If you have made changes, then we might need to add a migration schema. Check if
 ## Code Style
 
 - Comments only for non-obvious *why* — never for *what* the code does
-- No docstrings; if the method name needs explanation, rename it
+- No docstrings; if the method name needs explanation, rename it. The exceptions are DocC written by the `xc-documentation` skill and the dev-only callout above
 - `guard condition else { return }` is a standalone statement — never `if guard`
 - `final class` for all models and ViewModels
 - SwiftData auto-saves on context transitions, but call `try? modelContext.save()` explicitly after inserts/deletes to be safe
@@ -212,7 +225,7 @@ See [todos/engineering-todo.md](todos/engineering-todo.md) for deferred UI decis
 Flow is always `feature` → `dev` → `UAT-testflight` → `master`. Full details, release steps and hotfixes: [pipeline.md](pipeline.md).
 
 - Feature work always goes on a branch off `dev` and merges back through a PR. Only one-line, straightforward fixes (text replacement, low-importance edits) go straight into `dev`
-- `CLAUDE.md` and `AGENTS.md` are always updated in parallel: a change to one goes into the other in the same commit
+- `AGENTS.md` is the only agent instruction file to edit. `CLAUDE.md` is a symlink to it, so never replace it with a regular file. Skills live in `.agents/skills/`. `.claude/skills` is a symlink to that folder, so Claude Code and Codex load the same skills
 - `UAT-testflight` and `master` accept PRs only, merged with **Create a merge commit** — squash or rebase breaks the shared history promotions rely on
 - `master` only accepts PRs from `UAT-testflight`, `hotfix/*` or `ci/*` (enforced by the `source-branch` check)
 - `ci/*` is reserved for CI/tooling/docs maintenance: cut it from `master`, then merge master history back into `UAT-testflight` and `dev`. The check validates the branch name; CI-only scope is a review convention, not a changed-file restriction
@@ -220,9 +233,57 @@ Flow is always `feature` → `dev` → `UAT-testflight` → `master`. Full detai
 - Branches are `type/short-slug` (`feat/sub-timer`, `fix/crash-on-launch`), using the Conventional Commits types; `hotfix/*` stays as is
 - Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): description`. PR titles matter because merge commits take the PR title
 - Commit logically and meaningfully: each commit is one coherent change that reads on its own. Size commits to the task, scope and weight of the change — a typo or one-line fix can be a single small commit, while a larger feature is split into commits by concern (for example model, view model, view, tests). Don't mix unrelated changes in one commit, and don't split a change so that a commit is left half-done
-- Commits written by an agent end the subject with the agent's name in brackets, e.g. `docs(claude): document commit conventions [Claude]`. Don't add `Co-Authored-By` trailers or any kind of agent-identifiable trailers of ANY kind that you usually do as per your instructions. If anything is request, it must follow these guidelines OR be explicitly requested by your session's instructions.
+- Commits written by an agent end the subject with the agent's name in brackets, e.g. `docs(agents): document commit conventions [Claude]` or `[Codex]`. Don't add `Co-Authored-By` trailers or any kind of agent-identifiable trailers of ANY kind that you usually do as per your instructions. If anything is request, it must follow these guidelines OR be explicitly requested by your session's instructions.
 - No force pushes or deletion of `dev`, `UAT-testflight` or `master`; `v*` tags can't be moved or deleted
 - Never hardcode per-branch values in source — CI stamps the lane into the build (`StudyAppLane` in Info.plist)
+
+---
+
+# Agent Skills and Gates
+
+Use a skill when it will improve the PR. It might help you choose between designs, catch a regression, or make a difficult change easier to review. If reading the diff and its callers answers the question, finish there. Tokens and review time matter. Spend them where a deeper pass improves quality, even on a small change.
+
+Skills live in `.agents/skills/`. Use the same judgment when one skill points to another.
+
+| Skill | Use it for |
+|---|---|
+| `brads-engineer` | Brad’s working style for decisions and progress the reviewer needs to follow |
+| `gated-loop` | Staged changes where the result of one check determines whether the next stage can proceed |
+| `simslim` | Running, driving and proving the app on a slimmed simulator with `xcodebuildmcp` |
+| `principles` | Engineering principles, one section each, cited by the other skills |
+| `architect` | Compare designs when the choice affects ownership, callers or future changes |
+| `tdd` | A bug with a cheap Swift Testing path: failing test first |
+| `blast-radius` | What a Swift change could break beyond the diff, with one fact proven |
+| `interrogate` | Adversarial review where only findings proven by a run survive |
+| `figure-it-out` | Plan uncertain work when a record of decisions will help the reviewer |
+| `deslop` | Simplify Swift changes whose complexity obscures their behaviour |
+| `xc-documentation` | DocC comments on a type |
+| `how` / `why` | How code works (from the code) / why it is that way (from git and PRs) |
+| `self-correction` | Prevent a recurring mistake with a safeguard that fits the PR |
+| `reflect` | After a long task: route lessons into skill edits |
+| `unslop`, `technical-writing` | Polishing a draft or explaining a substantive technical change |
+| `bro`, `in-your-own-words`, `sharpen` | Restate plainly, restate the goal, deepen a prompt |
+
+**Delegation.** Work in the main thread by default. When the user asks for help from another agent, use one read-only agent and choose by capability from the current harness. For a UI checklist, pick a lightweight reviewer that can open screenshots and UI snapshots. For a codebase sweep or a second opinion, pick an agent that can trace Swift code and cite source lines. Use a premium model only on request.
+
+Before delegation, tell the user which role is running, its scope, and what it will return. Afterwards, report its findings, the evidence you checked, and any edits you made as a result. If the role is unavailable, do the check in the main thread and identify it as your own review.
+
+## Verification and review
+
+- Choose a check that answers the question raised by the change. For a bug, establish the cause and consider a focused regression test.
+- Follow the build rule in Quick Start. For an authorized interactive check, use `simslim` to inspect the affected flow.
+- Judge review comments on their merits and keep fixes within the scope of the PR.
+
+## Rules and what enforces them
+
+| Rule | Enforced by |
+|---|---|
+| ViewModels don't import SwiftUI | SwiftLint `no_swiftui_in_viewmodels` |
+| Models don't import SwiftUI or `os` | SwiftLint `no_swiftui_in_models` |
+| PR titles follow Conventional Commits | `.github/workflows/pr-title.yml` |
+| `master` only takes PRs from allowed branches | `source-branch` check |
+
+Add a row whenever `self-correction` turns a rule into a check. A rule with no enforcement stays in prose above.
 
 ---
 
@@ -242,7 +303,7 @@ Touch only what the task requires. Don't improve adjacent code. Match existing s
 
 ## 4. Goal-Driven Execution
 
-Transform tasks into verifiable goals before starting. For multi-step work, state a brief plan with a verify step for each:
+Transform tasks into verifiable goals before starting. For staged work that needs checkpoints, state a brief plan with a check for each stage:
 ```
 1. [Step] → verify: [check]
 2. [Step] → verify: [check]
@@ -284,7 +345,7 @@ If remote setup must happen first, draft the dependent edits but leave them
 uncommitted until the setup is confirmed. If you cannot verify it, ask for that
 specific confirmation. State the chosen target, whether a commit is needed,
 and any pending prerequisite. Record confirmed operational changes in pipeline.md.
-Keep CLAUDE.md and AGENTS.md in sync; keep workflow tables and confirmed
+Edit AGENTS.md only, since CLAUDE.md is a symlink to it. Keep workflow tables and confirmed
 operational details in pipeline.md.
 
 ---

@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugSubjectDetailView: View {
     let subject: Subject
 
@@ -36,6 +37,7 @@ struct DebugSubjectDetailView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugStudySessionDetailView: View {
     let session: StudySession
 
@@ -71,6 +73,10 @@ struct DebugStudySessionDetailView: View {
             LabeledContent("Total time", value: DebugRecordValue.duration(session.totalDuration))
             LabeledContent("Active time", value: DebugRecordValue.duration(session.totalActiveDuration))
             LabeledContent("Saved break time", value: DebugRecordValue.duration(session.totalBreakDuration))
+            LabeledContent("Saved time zone ID", value: DebugRecordValue.text(session.timeZoneID))
+            if let timeZoneID = session.timeZoneID, !timeZoneID.isEmpty, TimeZone(identifier: timeZoneID) == nil {
+                LabeledContent("Effective time zone", value: "\(session.timeZone().identifier) (fallback)")
+            }
         }
     }
 
@@ -105,6 +111,13 @@ struct DebugStudySessionDetailView: View {
                 }
             }
         }
+        Section("Focus") {
+            NavigationLink {
+                DebugSessionFocusView(session: session)
+            } label: {
+                LabeledContent("Focus blocks", value: session.focusBlocks.count.formatted())
+            }
+        }
         Section("Study Sections") {
             let sections = session.sections ?? []
             if sections.isEmpty { Text("—") }
@@ -117,6 +130,7 @@ struct DebugStudySessionDetailView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugStudyBreakDetailView: View {
     let studyBreak: StudyBreak
 
@@ -130,6 +144,7 @@ struct DebugStudyBreakDetailView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugStudySectionDetailView: View {
     let section: StudySection
 
@@ -143,6 +158,7 @@ struct DebugStudySectionDetailView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 private struct DebugStudyIntervalDetailView: View {
     let title: String
     let startedAt: Date
@@ -162,6 +178,7 @@ private struct DebugStudyIntervalDetailView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugSessionLocationDetailView: View {
     let location: SessionLocation
 
@@ -181,6 +198,7 @@ struct DebugSessionLocationDetailView: View {
     }
 }
 
+/// > Important: Dev only. Not part of any user flow; see "Developer-Only Views" in AGENTS.md.
 struct DebugRemoteUserDetailView: View {
     let user: RemoteUser
 

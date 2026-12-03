@@ -1,14 +1,18 @@
 import SwiftUI
+import SwiftData
 
 struct SessionDetailView: View {
-    let session: StudySession
+    @Bindable var session: StudySession
+
+    @Environment(\.modelContext) private var modelContext
+
     var body: some View {
         List {
 			Section() {
                 LabeledContent("Subject", value: session.subjectName ?? "subjectName missing")
-                LabeledContent("Started", value: session.startedAt.formatted(date: .abbreviated, time: .shortened))
+                LabeledContent("Started", value: formattedTimestamp(session.startedAt))
                 if let endedAt = session.endedAt {
-                    LabeledContent("Ended", value: endedAt.formatted(date: .abbreviated, time: .shortened))
+                    LabeledContent("Ended", value: formattedTimestamp(endedAt))
                 } else {
                     LabeledContent("Status", value: "In progress")
                 }
@@ -26,23 +30,24 @@ struct SessionDetailView: View {
 				}
 			}
 
+            studyTimeSection
+
             if let studyScore = session.studyScore {
                 Section("Score") {
                     LabeledContent("Study score", value: "\(studyScore)/10")
                 }
             }
 
-            if let notes = session.notes, !notes.isEmpty {
-                Section("Notes") {
-                    Text(notes)
-                }
+            Section("Notes") {
+                TextField("Add a note", text: notes, axis: .vertical)
+                    .accessibilityIdentifier("sessionNotesField")
             }
 
             if let breaks = session.breaks, !breaks.isEmpty {
                 Section("Breaks (\(breaks.count))") {
                     ForEach(breaks) { studyBreak in
                         VStack(alignment: .leading) {
-                            Text(studyBreak.startedAt.formatted(date: .omitted, time: .shortened))
+                            Text(formattedTime(studyBreak.startedAt))
                             Text(formattedDuration(studyBreak.duration))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -55,7 +60,7 @@ struct SessionDetailView: View {
                 Section("Sections (\(sections.count))") {
                     ForEach(sections) { section in
                         VStack(alignment: .leading) {
-                            Text(section.startedAt.formatted(date: .omitted, time: .shortened))
+                            Text(formattedTime(section.startedAt))
                             Text(formattedDuration(section.duration))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -86,6 +91,60 @@ struct SessionDetailView: View {
             }
         }
         .navigationTitle(session.subjectName ?? "Session")
+        .onDisappear { try? modelContext.save() }
+    }
+
+    @ViewBuilder
+    private var studyTimeSection: some View {
+        let end = session.endedAt ?? .now
+        let spans = StudyTimeline.spans(for: session, now: end)
+        let totals = StudyTimeline.totals(spans)
+        if end > session.startedAt, !spans.isEmpty {
+            Section("Study time") {
+                SessionStudyBar(spans: spans, range: session.startedAt...end)
+                    .padding(.vertical, 4)
+                ForEach(StudyTimeKind.allCases, id: \.self) { kind in
+                    if let total = totals[kind] {
+                        LabeledContent {
+                            Text(formattedDuration(total))
+                        } label: {
+                            Label {
+                                Text(kind.title)
+                            } icon: {
+                                Circle().fill(kind.color).frame(width: 10, height: 10)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var notes: Binding<String> {
+        Binding(
+            get: { session.notes ?? "" },
+            set: { session.notes = $0.isEmpty ? nil : $0 }
+        )
+    }
+
+    /// A date and time in the session's own time zone, for the Started and Ended rows.
+    ///
+    /// The zone abbreviation is appended only when the session's zone differs from the device's current one,
+    /// so a session studied at home reads as plain local time.
+    private func formattedTimestamp(_ date: Date) -> String {
+        let text = formattedTime(date, dateStyle: .abbreviated)
+        let zone = session.timeZone()
+        guard zone.identifier != TimeZone.current.identifier,
+              let abbreviation = zone.abbreviation(for: date) else { return text }
+        return "\(text) \(abbreviation)"
+    }
+
+    /// A short time (optionally with a date) rendered in the session's time zone rather than the device's.
+    ///
+    /// Dates are absolute instants, so the zone passed to the format style decides which clock time is shown.
+    /// Pass a `dateStyle` to include the date; the default shows the time only.
+    private func formattedTime(_ date: Date, dateStyle: Date.FormatStyle.DateStyle = .omitted) -> String {
+        date.formatted(Date.FormatStyle(date: dateStyle, time: .shortened, timeZone: session.timeZone()))
     }
 
     private func formattedDuration(_ interval: TimeInterval) -> String {
