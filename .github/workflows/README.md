@@ -13,6 +13,7 @@ the PR's own merge ref, so they need the workflow on the PR's target branch too.
 | [Promotion source](promotion-source.yml) | Rejects source branch names other than `UAT-testflight`, `hotfix/*`, or `ci/*`. | PR opened, synchronized, reopened, edited, or marked ready for review. | PRs targeting `master` only; the `source-branch` check is required by the master ruleset. It checks the name, not where the branch was cut. |
 | [SwiftLint](swiftlint.yml) | Lints Swift with SwiftLint 0.65.1; errors fail the job, warnings are annotated. | PR opened, synchronized, or reopened; pushes to `dev`. Both require changes to `**/*.swift`, `.swiftlint.yml`, or this workflow file. | PRs targeting `dev`, `UAT-testflight`, or `master`; direct pushes to `dev` only. |
 | [TestFlight PR build](testflight-pr.yml) | Requests an on-demand Xcode Cloud build for TestFlight. | PR opened/reopened or its description edited, or a new PR comment, with `/testflight` on its own line (case-insensitive). | Open, same-repository PRs targeting any branch; forks are excluded. Comment requests require author association `OWNER`, `MEMBER`, or `COLLABORATOR`. |
+| [Xcode Cloud PR tests](xcode-cloud-tests.yml) | Requests the Xcode Cloud test-only workflow (unit tests, no archive or distribution). | PR opened, reopened, marked ready for review, or synchronized (new commits), while not a draft. Requires changes to `**/*.swift`, the Xcode project, `studyApp.xctestplan`, `ci_scripts/**`, the starter script or this workflow file. | Open, same-repository PRs targeting `dev`; drafts and forks are skipped. |
 
 TestFlight requires the App Store Connect secrets `APP_STORE_CONNECT_KEY_ID`,
 `APP_STORE_CONNECT_ISSUER_ID`, and `APP_STORE_CONNECT_PRIVATE_KEY`. It selects
@@ -21,6 +22,11 @@ defaulting to `PR TestFlight`, for bundle ID `personal.studyBud`. See
 [PR builds](../../pipeline.md#pr-builds) for event behavior and manual start
 requirements.
 
-All five Actions workflows run on Ubuntu. App builds and TestFlight distribution
+Xcode Cloud PR tests uses the same secrets and starter script. It selects the
+workflow named by `XCODE_CLOUD_TEST_WORKFLOW` (repository variable), defaulting
+to `PR Tests`, which must allow manual pull request starts. See
+[PR tests](../../pipeline.md#pr-tests).
+
+All six Actions workflows run on Ubuntu. App builds and TestFlight distribution
 run in Xcode Cloud; its start conditions and distribution settings are managed
 there. See [Pipeline](../../pipeline.md) for the branch promotion and release flow.

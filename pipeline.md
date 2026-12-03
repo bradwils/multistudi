@@ -6,7 +6,8 @@ at each hop.
 - [Overview](#overview)
 - [Reference](#reference): [branch map](#branch-map), [branch rules](#branch-rules-github-rulesets),
   [versions](#versions), [Xcode versions](#xcode-versions),
-  [Xcode Cloud workflows](#xcode-cloud-workflows), [PR builds](#pr-builds)
+  [Xcode Cloud workflows](#xcode-cloud-workflows), [PR builds](#pr-builds),
+  [PR tests](#pr-tests)
 - [Procedures](#procedures): [starting work](#starting-work),
   [`feature/*` → `dev`](#feature--dev), [`dev` → `UAT-testflight`](#dev--uat-testflight),
   [`UAT-testflight` → `master`](#uat-testflight--master), [hotfixes](#hotfixes),
@@ -42,8 +43,9 @@ both branch off `master` and are merged back down afterwards.
 App builds run on **Xcode Cloud**. GitHub Actions only does repo housekeeping:
 `claude.yml` (the `@claude` mention bot), `swiftlint.yml` (lint),
 `pr-title.yml` (Conventional Commits PR titles), `promotion-source.yml` (guards
-what can merge into `master`) and `testflight-pr.yml` (asks Xcode Cloud to
-build a PR on request, see [PR builds](#pr-builds)). If an app build runs, Xcode
+what can merge into `master`), `testflight-pr.yml` (asks Xcode Cloud to
+build a PR on request, see [PR builds](#pr-builds)) and `xcode-cloud-tests.yml`
+(asks Xcode Cloud to test ready PRs into `dev`, see [PR tests](#pr-tests)). If an app build runs, Xcode
 Cloud ran it. Trigger details for each workflow are in
 [.github/workflows/README.md](.github/workflows/README.md).
 
@@ -55,7 +57,7 @@ Cloud ran it. Trigger details for each workflow are in
 
 | Branch or ref | Automatic start | TestFlight |
 |---|---|---|
-| PR targeting `dev` | Swift-file changes start an internal archive and can also start tests for matching source prefixes | Internal → **Self** |
+| PR targeting `dev` | Swift-file changes start an internal archive and can also start tests for matching source prefixes. Ready-for-review PRs also request tests through [PR tests](#pr-tests) | Internal → **Self** |
 | `dev` | Swift-file changes on the branch | Internal → **Self** |
 | `UAT-testflight` | Swift-file changes on the branch | External → **UAT** |
 | `v*` tag | Tag changes. Publish the release tag from `master` | External → **Stable** |
@@ -189,6 +191,37 @@ The repository variable, if set, can select a different workflow.
 - The Action uses `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and
   `APP_STORE_CONNECT_PRIVATE_KEY`.
 - The source checkout must contain `ci_scripts/` for the build hooks to run.
+
+### PR tests
+
+`xcode-cloud-tests.yml` runs unit tests on every PR into `dev` that is ready
+for review. Xcode Cloud's Pull Request Changes start condition can't skip draft
+PRs, so GitHub decides when to run and Xcode Cloud only tests.
+
+| GitHub event (non-draft, same-repository PR into `dev`) | Result |
+|---|---|
+| Opened or reopened as ready | Test run requested |
+| Draft marked ready for review | Test run requested |
+| New commits pushed (synchronize) | Test run requested |
+| Any event on a draft PR | Skipped |
+
+The event must touch Swift files, the Xcode project, `studyApp.xctestplan`,
+`ci_scripts/`, the starter script or the workflow itself. The Action reuses
+`.github/scripts/start_xcode_cloud_build.py` and the App Store Connect secrets
+from [PR builds](#pr-builds). It starts the workflow named by the repository
+variable `XCODE_CLOUD_TEST_WORKFLOW`, defaulting to **PR Tests**.
+
+**PR Tests** is set up in App Store Connect, not in the repo:
+
+| Setting | Value |
+|---|---|
+| Start condition | Manual Start only, with pull request starts allowed. No automatic Pull Request Changes condition |
+| Environment | Latest Release Xcode and macOS, Clean on |
+| Action | Test, `studyApp` scheme, iOS Simulator. Uses the scheme's test plan, which disables UI tests. Required to Pass |
+| Post-actions | None. No archive and no TestFlight distribution |
+
+Xcode Cloud reports the result to the PR as a check. Cancelling a superseded
+GitHub job doesn't cancel an Xcode Cloud run that has already started.
 
 ---
 
@@ -337,8 +370,10 @@ that manual start type. See [PR builds](#pr-builds).
 Known gaps, in rough priority order:
 
 1. **Verify Xcode Cloud unit-test coverage** (#186). A feature/refactor PR test
-   workflow is configured. Verify current-head results, trigger coverage,
-   result visibility and required statuses before completing runner migration.
+   workflow is configured, and [PR tests](#pr-tests) covers every ready PR into
+   `dev` once **PR Tests** exists in App Store Connect. Verify current-head
+   results, result visibility and required statuses, then retire the
+   feature/refactor test workflow.
 2. UI tests are slow and flaky per PR. Run them on a nightly schedule against
    `UAT-testflight` instead.
 3. **Verify generated TestFlight notes in Apple** after rollout (#203). Git
